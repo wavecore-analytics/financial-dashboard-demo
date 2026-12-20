@@ -471,22 +471,38 @@ button, select { font: inherit; }
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.metric-vat {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 5px 10px;
-  margin: 10px 0 0;
+.metric-vat-details {
+  margin-top: 10px;
   padding-top: 9px;
   border-top: 1px solid var(--line-soft);
   font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
 }
+.metric-vat-details > summary {
+  cursor: pointer;
+  font-weight: 750;
+}
+.metric-vat-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.metric-vat-details > summary strong {
+  color: #8a4d16;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.metric-vat-details > summary strong.negative { color: var(--risk); }
+.metric-vat-details[open] > summary { margin-bottom: 8px; }
+.metric-vat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  margin: 0;
+}
 .metric-vat dt { color: var(--muted); }
 .metric-vat dd { margin: 0; color: var(--ink); font-weight: 650; text-align: right; }
-.metric-vat .vat-balance-label,
-.metric-vat .vat-balance-value { padding-top: 6px; border-top: 1px solid var(--line-soft); color: var(--ink); font-weight: 750; }
-.metric-vat .vat-balance-value { color: #8a4d16; }
-.metric-vat .vat-balance-value.negative { color: var(--risk); }
 .section-heading {
   display: flex;
   align-items: flex-end;
@@ -1432,11 +1448,13 @@ select {
             </div>
             <div class="metric-value">10.125.334<span class="metric-cur">TL</span></div>
             <small>48 alım faturası (KDV hariç)</small>
-            <dl class="metric-vat" aria-label="Şirket geneli dönem KDV dengesi">
-              <dt>Satış KDV’si</dt><dd>3.094.355,13 TL</dd>
-              <dt>Alış KDV’si</dt><dd>2.025.066,74 TL</dd>
-              <dt class="vat-balance-label">KDV dengesi</dt><dd class="vat-balance-value">1.069.288,39 TL</dd>
-            </dl>
+            <details class="metric-vat-details">
+              <summary><span class="metric-vat-summary"><span>KDV dengesi</span><strong>1.069.288,39 TL</strong></span></summary>
+              <dl class="metric-vat" aria-label="Şirket geneli KDV ayrıntısı">
+                <dt>Satış KDV’si</dt><dd>3.094.355,13 TL</dd>
+                <dt>Alış KDV’si</dt><dd>2.025.066,74 TL</dd>
+              </dl>
+            </details>
           </div>
           <div class="metric">
             <div class="metric-top">
@@ -2092,7 +2110,7 @@ function renderKPIs(rev, due, aging) {
 
   grid.innerHTML =
     `<div class="metric"><div class="metric-top"><span class="metric-label">KDV hariç net ciro</span><span class="badge badge-good">${SNAP.sales_invoice_count} fatura</span></div><div class="metric-value">${fmtNum(SNAP.total_net_revenue)}<span class="metric-cur">${esc(CUR)}</span></div><small>${peak ? `Zirve ay: ${peak.label} (${fmtCompact(peak.net_revenue)})` : "Dönem toplamı"}</small></div>`
-    + `<div class="metric"><div class="metric-top"><span class="metric-label">Tedarikçi gideri</span><span class="badge badge-good">${prof.vendor_count} tedarikçi</span></div><div class="metric-value">${fmtNum(prof.net_expense)}<span class="metric-cur">${esc(CUR)}</span></div><small>${prof.purchase_invoice_count} alım faturası (KDV hariç)</small><dl class="metric-vat" aria-label="Şirket geneli dönem KDV dengesi"><dt>Satış KDV’si</dt><dd>${esc(fmtExactMoney(vat.sales_vat))}</dd><dt>Alış KDV’si</dt><dd>${esc(fmtExactMoney(vat.purchase_vat))}</dd><dt class="vat-balance-label">KDV dengesi</dt><dd class="vat-balance-value${vatBalance < 0 ? " negative" : ""}">${esc(fmtExactMoney(vatBalance))}</dd></dl></div>`
+    + `<div class="metric"><div class="metric-top"><span class="metric-label">Tedarikçi gideri</span><span class="badge badge-good">${prof.vendor_count} tedarikçi</span></div><div class="metric-value">${fmtNum(prof.net_expense)}<span class="metric-cur">${esc(CUR)}</span></div><small>${prof.purchase_invoice_count} alım faturası (KDV hariç)</small><details class="metric-vat-details"><summary><span class="metric-vat-summary"><span>KDV dengesi</span><strong class="${vatBalance < 0 ? "negative" : ""}">${esc(fmtExactMoney(vatBalance))}</strong></span></summary><dl class="metric-vat" aria-label="Şirket geneli KDV ayrıntısı"><dt>Satış KDV’si</dt><dd>${esc(fmtExactMoney(vat.sales_vat))}</dd><dt>Alış KDV’si</dt><dd>${esc(fmtExactMoney(vat.purchase_vat))}</dd></dl></details></div>`
     + `<div class="metric"><div class="metric-top"><span class="metric-label">Tedarikçi gideri sonrası kâr</span><span class="badge badge-${prof.net_profit >= 0 ? "good" : "risk"}">${fmtPct(prof.profit_margin_pct)} marj</span></div><div class="metric-value">${fmtNum(prof.net_profit)}<span class="metric-cur">${esc(CUR)}</span></div><small>Bordro ve diğer giderler hariç.</small></div>`
     + `<div class="metric"><div class="metric-top"><span class="metric-label">Tahsil edilecek alacak</span><span class="badge badge-${ovCls}">${fmtPct(ovPct)} gecikmiş</span></div><div class="metric-value">${fmtNum(bal.receivable_total)}<span class="metric-cur">${esc(CUR)}</span></div><small>Gecikmiş alacak: ${esc(fmtMoney(bal.receivable_overdue))}</small></div>`
     + `<div class="metric"><div class="metric-top"><span class="metric-label">Ödenecek borç</span><span class="badge badge-${statusCls(SNAP.health.payable_status)}">${esc(SNAP.health.payable_status)}</span></div><div class="metric-value">${fmtNum(bal.payable_total)}<span class="metric-cur">${esc(CUR)}</span></div><small>Net pozisyon (Alacak − Borç): ${esc(fmtMoney(bal.net_open_position))}</small></div>`

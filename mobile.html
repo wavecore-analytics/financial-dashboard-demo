@@ -815,6 +815,7 @@ body.mode-fluid .status-bar { display: none; }
   gap: 12px;
   margin-top: 8px;
   padding: 8px 0 0;
+  padding-right: 23px;
   border-top: 1px solid #f0e7dc;
   border-left: 0;
   text-align: left;
@@ -822,6 +823,8 @@ body.mode-fluid .status-bar { display: none; }
 .expense-tax .vat-balance dt { color: var(--ink); font-size: 11px; font-weight: 700; }
 .expense-tax .vat-balance dd { margin: 0; color: #8a4d16; font-size: 13px; font-weight: 800; text-align: right; }
 .expense-tax .vat-balance dd.negative { color: var(--risk); }
+.expense-vat-title { margin: 14px 0 0; font-size: 11px; }
+.expense-breakdown .expense-tax { margin-top: 6px; }
 .expense-breakdown {
   padding: 11px 12px 12px;
   border-top: 1px solid #f0e7dc;
@@ -1994,8 +1997,6 @@ body.mode-fluid .status-bar { display: none; }
               </span>
             </span>
             <dl class="expense-tax">
-              <div><dt>Satış KDV’si</dt><dd id="vat-sales"></dd></div>
-              <div><dt>Alış KDV’si</dt><dd id="vat-purchases"></dd></div>
               <div class="vat-balance"><dt>KDV dengesi</dt><dd id="vat-difference"></dd></div>
             </dl>
           </summary>
@@ -2008,6 +2009,11 @@ body.mode-fluid .status-bar { display: none; }
             <dl id="expense-rows"></dl>
             <p class="expense-empty" id="expense-empty" hidden>Bu dönem için gider kırılımı bulunmuyor.</p>
             <p class="expense-note" id="expense-scope-note" hidden>Gösterge kapsam farkı, kırılımı mevcut toplamla eşleştirir.</p>
+            <h3 class="expense-vat-title">KDV ayrıntısı</h3>
+            <dl class="expense-tax">
+              <div><dt>Satış KDV’si</dt><dd id="vat-sales"></dd></div>
+              <div><dt>Alış KDV’si</dt><dd id="vat-purchases"></dd></div>
+            </dl>
             <p class="expense-note">KDV dengesi, satış faturalarındaki KDV’den alış faturalarındaki KDV’nin çıkarılmasıyla hesaplanır. İptal ve iade kuralları uygulanır; devreden KDV, tevkifat ve diğer beyanname düzeltmelerini içermez.</p>
           </div>
         </details>
