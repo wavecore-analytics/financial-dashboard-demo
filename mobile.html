@@ -807,6 +807,22 @@ body.mode-fluid .status-bar { display: none; }
 .expense-tax dd.negative { color: var(--risk); }
 .expense-tax > div + div dd { color: #8a4d16; }
 .expense-tax > div + div dd.negative { color: var(--risk); }
+.expense-tax .vat-balance {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px 0 0;
+  border-top: 1px solid #f0e7dc;
+  border-left: 0;
+  text-align: left;
+}
+.expense-tax .vat-balance dt { color: var(--ink); font-size: 11px; font-weight: 700; }
+.expense-tax .vat-balance dd { margin: 0; color: #8a4d16; font-size: 13px; font-weight: 800; text-align: right; }
+.expense-tax .vat-balance dd.negative { color: var(--risk); }
+.expense-tax-note { margin: 6px 0 0; color: var(--muted); font-size: 9.5px; line-height: 1.35; }
 
 .expense-breakdown {
   padding: 11px 12px 12px;
@@ -1934,7 +1950,6 @@ body.mode-fluid .status-bar { display: none; }
               <p class="hero-label" id="hero-label">Toplam net ciro</p>
               <h1 class="hero-value" id="hero-value">15.471.775 TL</h1>
               <p class="hero-sub" id="hero-sub"></p>
-              <p class="hero-tax">Satış KDV’si <strong id="vat-sales"></strong><span id="vat-sales-company" hidden> · Şirket geneli</span></p>
             </div>
             <div class="hero-side">
               <span class="hero-pill good" id="hero-pill">192 fatura</span>
@@ -1981,9 +1996,11 @@ body.mode-fluid .status-bar { display: none; }
               </span>
             </span>
             <dl class="expense-tax">
+              <div><dt>Satış KDV’si</dt><dd id="vat-sales"></dd></div>
               <div><dt>Alış KDV’si</dt><dd id="vat-purchases"></dd></div>
-              <div><dt>Net KDV farkı</dt><dd id="vat-difference"></dd></div>
+              <div class="vat-balance"><dt>KDV dengesi</dt><dd id="vat-difference"></dd></div>
             </dl>
+            <p class="expense-tax-note">Fatura KDV farkı · beyanname veya ödenecek tutar değildir.</p>
           </summary>
           <div class="expense-breakdown">
             <h2>Gider kırılımı</h2>
@@ -1994,7 +2011,7 @@ body.mode-fluid .status-bar { display: none; }
             <dl id="expense-rows"></dl>
             <p class="expense-empty" id="expense-empty" hidden>Bu dönem için gider kırılımı bulunmuyor.</p>
             <p class="expense-note" id="expense-scope-note" hidden>Gösterge kapsam farkı, kırılımı mevcut toplamla eşleştirir.</p>
-            <p class="expense-note">Net KDV farkı, satış KDV’si eksi alış KDV’sidir; ödenecek KDV tutarı değildir.</p>
+            <p class="expense-note">KDV dengesi, satış faturalarındaki KDV’den alış faturalarındaki KDV’nin çıkarılmasıyla hesaplanır. İptal ve iade kuralları uygulanır; devreden KDV, tevkifat ve diğer beyanname düzeltmelerini içermez.</p>
           </div>
         </details>
 
@@ -2674,11 +2691,11 @@ function renderExpenseCard() {
 function renderVatReadouts() {
   const month = state.monthIdx === null ? null : SNAP.monthly_profitability[state.monthIdx];
   const { sales_vat, purchase_vat } = month || SNAP.invoice_vat;
-  document.getElementById("vat-sales-company").hidden = state.customer === "ALL";
+  const vatBalance = Number((sales_vat - purchase_vat).toFixed(2));
   document.getElementById("vat-sales").textContent = fmtPreciseMoney(sales_vat);
   document.getElementById("vat-purchases").textContent = fmtPreciseMoney(purchase_vat);
-  document.getElementById("vat-difference").textContent =
-    fmtPreciseMoney(Number((sales_vat - purchase_vat).toFixed(2)));
+  document.getElementById("vat-difference").textContent = fmtPreciseMoney(vatBalance);
+  document.getElementById("vat-difference").classList.toggle("negative", vatBalance < 0);
 }
 
 function renderBreakdownVat(side, month) {
