@@ -1,0 +1,3109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Core v1 · Finansal İzleme Paneli</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #102b46;
+  --ink-soft: #27435e;
+  --muted: #526a80;
+  --line: #dce6ee;
+  --line-soft: #ecf1f6;
+  --paper: #f7f8fa;
+  --white: #ffffff;
+  --blue: #0078d4;
+  --blue-dark: #005a9e;
+  --blue-soft: #e8f3fc;
+  --ice: #93c5fd;
+  --good: #0f8a65;
+  --good-bg: #e8f6f1;
+  --warn: #c75810;
+  --warn-bar: #e06d1b;
+  --warn-bg: #fff3eb;
+  --risk: #b42318;
+  --risk-bg: #fef3f2;
+  --navy-card: #183554;
+  --navy-line: #284a6e;
+  --navy-ink: #f1f6fb;
+  --navy-muted: #b7cadc;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.sidebar {
+  background: var(--white);
+  border-right: 1px solid var(--line);
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  padding: 0 6px;
+}
+.brand-mark {
+  width: 44px;
+  height: 24px;
+  flex: none;
+}
+.brand-product {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1;
+}
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.nav {
+  display: grid;
+  gap: 4px;
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  padding: 10px 12px;
+  color: var(--muted);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.nav a:hover { background: #f0f6fc; color: var(--ink); }
+.nav a.active { background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; }
+.nav svg { width: 16px; height: 16px; flex: none; stroke: currentColor; }
+
+.main { min-width: 0; }
+.topbar {
+  height: 66px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 32px;
+  background: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--good);
+}
+.period-tag {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.top-customer-select {
+  height: 32px;
+  max-width: 176px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #cbd9e5;
+  background: var(--white);
+  color: var(--ink);
+  font: 600 0.8rem/1 inherit;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.top-customer-select:hover { border-color: #9dc2e0; background: #f5f9fd; }
+.top-customer-select.is-filtered {
+  background: var(--blue-soft);
+  border-color: #93c5fd;
+  color: var(--blue-dark);
+}
+@keyframes kpiFocusPulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 120, 212, 0.28); }
+  100% { box-shadow: 0 0 0 6px rgba(0, 120, 212, 0); }
+}
+.metrics.kpi-pulse {
+  animation: kpiFocusPulse 650ms ease-out;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #cbd9e5;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.action:hover { background: #edf5fc; border-color: #9dc2e0; }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #cbd9e5;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.icon-btn:hover { background: #edf5fc; border-color: #9dc2e0; }
+.tenant-slot:empty { display: none; }
+.tenant-slot {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+.tenant-slot-logo {
+  height: 26px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  background: #0d1620;
+  padding: 3px 7px;
+  border-radius: 7px;
+}
+.more-menu-wrap {
+  position: relative;
+}
+.more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 196px;
+  padding: 5px;
+  border-radius: 11px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 28px rgba(10, 22, 36, 0.16);
+  z-index: 60;
+}
+.more-menu[hidden] { display: none; }
+.more-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.more-menu-item:hover { background: var(--paper); }
+.tenant-menu-slot:empty { display: none; }
+.tenant-menu-slot {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line-soft);
+}
+.more-menu-logout {
+  color: var(--risk);
+}
+.more-menu-logout:hover {
+  background: var(--risk-bg);
+  color: var(--risk);
+}
+.settings-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  box-shadow: 0 18px 48px rgba(10, 22, 36, 0.22);
+}
+.settings-dialog::backdrop { background: rgba(16, 43, 70, 0.38); }
+.settings-form { display: grid; gap: 18px; padding: 22px; }
+.settings-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.settings-head h2 { margin: 0; font-size: 1.12rem; }
+.settings-toggle, .settings-field { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
+.settings-toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+.settings-field { grid-template-columns: 1fr; gap: 6px; font-size: 0.88rem; font-weight: 650; }
+.settings-field select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); }
+.settings-note, .settings-feedback { margin: 0; color: var(--muted); font-size: 0.82rem; }
+.settings-feedback:empty { display: none; }
+.settings-save {
+  justify-self: end;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 700;
+  cursor: pointer;
+}
+.settings-save:hover { background: var(--blue-dark); }
+.currency-report {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+.currency-report[hidden] { display: none; }
+.currency-report-head h2 { margin: 0; font-size: 1.04rem; }
+.currency-report-head p { margin: 3px 0 12px; color: var(--muted); font-size: 0.82rem; }
+.currency-report-table-wrap { overflow-x: auto; }
+.currency-report table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.currency-report th, .currency-report td { padding: 9px 10px; border-top: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.currency-report th { color: var(--muted); font-size: 0.76rem; font-weight: 700; }
+.currency-report .report-total { white-space: nowrap; font-weight: 700; }
+.currency-report .report-missing { color: var(--warn); font-size: 0.76rem; }
+.currency-report .report-source { color: var(--ink-soft); }
+
+.content {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px 52px;
+}
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.intro h1 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.intro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.scope-label {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.brief {
+  background: var(--ink);
+  color: var(--white);
+  padding: 18px 24px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.brief:after {
+  content: "";
+  position: absolute;
+  right: -68px;
+  bottom: -92px;
+  width: 200px;
+  height: 200px;
+  border: 28px solid rgba(0, 120, 212, 0.24);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.brief-copy {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+.brief h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.brief p {
+  margin: 0;
+  color: #dce9f5;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.brief a {
+  flex: none;
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #9ed4ff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(158, 212, 255, 0.25);
+  position: relative;
+  z-index: 1;
+  transition: background-color 140ms ease;
+}
+.brief a:hover { background: rgba(255, 255, 255, 0.14); text-decoration: none; }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.metrics.metrics-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.metric {
+  background: var(--white);
+  padding: 18px 20px;
+  min-width: 0;
+}
+.metric-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.metric-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.metric-value {
+  font-size: 1.38rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  margin: 7px 0 5px;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+}
+.metric-cur {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 3px;
+}
+.metric small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 28px 0 14px;
+}
+.section-heading h2 {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.section-heading p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.grid-rev,
+.grid-due {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.stack-full,
+.grid-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.grid-score .dims {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 32px;
+}
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  min-width: 0;
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.panel-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.panel-sub {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.filter-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-wrap label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+select {
+  border: 1px solid #cbd9e5;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: var(--white);
+  cursor: pointer;
+}
+
+.bar-svg {
+  width: 100%;
+  height: 214px;
+  display: block;
+}
+.grid-line {
+  stroke: #e7eef4;
+  stroke-width: 1;
+}
+.y-label {
+  fill: #647b91;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+.axis-label {
+  fill: #526a80;
+  font-size: 11px;
+}
+.bar-val {
+  fill: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bar-item { cursor: pointer; }
+.bar-item rect { transition: opacity 120ms ease, fill 120ms ease; }
+.bar-item:hover rect { opacity: 0.86; }
+.bar-item.dimmed rect { opacity: 0.32; }
+.bar-item.selected .axis-label { fill: var(--ink); font-weight: 700; }
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: -10px 0 18px;
+  padding: 10px 14px;
+  background: var(--blue-soft);
+  border: 1px solid #c3ddf5;
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+.filter-bar[hidden] { display: none; }
+.filter-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.filter-label { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid #b4d4f2;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filter-chip:hover { border-color: var(--blue); color: var(--blue-dark); }
+.filter-clear {
+  background: transparent;
+  border: 0;
+  color: var(--blue-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.filter-clear:hover { text-decoration: underline; }
+
+.drill-strip {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #f2f7fc;
+  border: 1px solid #cde0f2;
+  border-radius: 10px;
+}
+.drill-strip[hidden] { display: none; }
+.drill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+}
+.drill-head strong { color: var(--ink); }
+.drill-close {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.drill-close:hover { border-color: var(--blue); color: var(--ink); }
+.drill-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.drill-stat {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.drill-stat span { display: block; font-size: 0.73rem; color: var(--muted); }
+.drill-stat strong { display: block; font-size: 0.88rem; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.drill-stat strong.up { color: var(--good); }
+.drill-stat strong.down { color: var(--warn); }
+.bucket-firms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bucket-firm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.bucket-firm-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
+.bucket-firm-btn strong { color: var(--blue-dark); }
+
+.donut-legend li {
+  cursor: pointer;
+  padding: 5px 8px;
+  margin: -5px -8px;
+  border-radius: 8px;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+.donut-legend li:hover { background: #f3f8fd; }
+.donut-legend li.active-leg { background: var(--blue-soft); }
+.donut-legend li.dim-leg { opacity: 0.45; }
+.donut-slice { cursor: pointer; transition: opacity 140ms ease; }
+.donut-slice:hover { opacity: 0.85; }
+.donut-slice.dim-slice { opacity: 0.28; }
+
+.chart-tip {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--white);
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  max-width: 240px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+.chart-tip.visible { opacity: 1; }
+.chart-tip strong { display: block; font-size: 0.82rem; margin-bottom: 2px; }
+.chart-tip span { display: block; color: #cde2f5; }
+@media (max-width: 640px) {
+  .drill-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.readout {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.legend-inline {
+  display: inline-flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.legend-inline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.donut-wrap {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin: 8px 0 14px;
+}
+.donut-svg {
+  width: 176px;
+  height: 176px;
+  display: block;
+}
+.donut-total {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.donut-sub {
+  fill: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+.donut-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+.donut-legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.dot { width: 10px; height: 10px; border-radius: 3px; }
+.leg-meta { min-width: 0; }
+.leg-name { display: block; font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+.leg-amt { display: block; font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.leg-pct { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.conc-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.conc-foot strong { color: var(--ink); }
+
+.terms-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.term-pill {
+  font-size: 0.77rem;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.badge-good { background: var(--good-bg); color: var(--good); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-risk { background: var(--risk-bg); color: var(--risk); }
+
+.meter {
+  height: 7px;
+  background: #e9eff5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.meter span { display: block; height: 100%; border-radius: 999px; }
+.fill-good { background: var(--blue); }
+.fill-warn { background: var(--warn-bar); }
+.fill-risk { background: var(--risk); }
+
+.health-layout {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.ring-svg { width: 144px; height: 144px; display: block; }
+.ring-score { fill: var(--ink); font-size: 28px; font-weight: 750; }
+.ring-label { fill: var(--muted); font-size: 13px; font-weight: 600; }
+.dims { display: grid; gap: 12px; }
+.dim-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.dim-detail {
+  margin: 4px 0 0;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+
+.table-wrap { overflow-x: auto; }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.data-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.76rem;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+.data-table td:first-child { min-width: 150px; }
+.data-table .status-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.data-table th.num, .data-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cust-row {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.cust-row:hover { background: #f3f8fd; }
+.cust-row.active-row { background: var(--blue-soft); }
+.sub-code {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.overdue-cell { color: var(--warn); font-weight: 600; }
+
+.balance-band {
+  background: var(--ink);
+  color: var(--navy-ink);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin-top: 20px;
+}
+.balance-band h3 { margin: 0; font-size: 1.12rem; color: var(--navy-ink); }
+.balance-band .panel-sub { color: var(--navy-muted); }
+.balance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.balance-box {
+  background: var(--navy-card);
+  border: 1px solid var(--navy-line);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.balance-box h4 { margin: 0 0 14px; font-size: 0.96rem; color: var(--navy-ink); }
+.bal-metric { margin-bottom: 14px; }
+.bal-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.bal-track {
+  height: 8px;
+  background: #244365;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bal-track span { display: block; height: 100%; border-radius: 999px; }
+.bal-caption { margin: 6px 0 0; font-size: 0.79rem; color: var(--navy-muted); }
+.balance-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--navy-line);
+  font-size: 0.84rem;
+  color: var(--navy-muted);
+  font-variant-numeric: tabular-nums;
+}
+.balance-foot strong { color: var(--navy-ink); }
+
+/* Aksiyon Merkezi */
+.grid-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 26px;
+}
+.nav-pill {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-variant-numeric: tabular-nums;
+}
+.action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfcfe;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.action-row:hover {
+  border-color: #cbd5e1;
+  background: #f8fbff;
+}
+.action-row-main { min-width: 0; }
+.action-row-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.action-row-meta {
+  margin-top: 3px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.action-row-meta strong { color: var(--warn); font-weight: 600; }
+.action-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-primary-sm {
+  appearance: none;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease;
+}
+.btn-primary-sm:hover { background: #0066b8; }
+.btn-ghost-sm {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-ghost-sm:hover { background: var(--bg); border-color: #cbd5e1; }
+.reminded-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.quick-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rule-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+.rule-card strong { display: block; font-size: 0.87rem; color: var(--ink); }
+.rule-card p { margin: 3px 0 0; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+.rule-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.rule-select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.76rem;
+  color: var(--ink);
+  background: #ffffff;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-track {
+  position: absolute;
+  inset: 0;
+  background: #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 3px;
+  top: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+  transition: transform 150ms ease;
+}
+.switch input:checked + .switch-track { background: var(--accent); }
+.switch input:checked + .switch-track::after { transform: translateX(16px); }
+.safety-box {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid #cfe4f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.79rem;
+  color: var(--ink);
+}
+.safety-box span { color: var(--muted); display: block; font-size: 0.74rem; margin-top: 2px; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 43, 70, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal-card {
+  width: 100%;
+  max-width: 600px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(16, 43, 70, 0.22);
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-head h3 { margin: 0; font-size: 1.04rem; color: var(--ink); }
+.modal-head p { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+.modal-body {
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tone-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tone-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tone-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.field-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.field-input, .field-textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--ink);
+  background: #ffffff;
+}
+.field-textarea { min-height: 158px; resize: vertical; line-height: 1.5; }
+.field-input:focus, .field-textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--line);
+  background: #fbfcfe;
+}
+.modal-foot-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.action-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  background: var(--ink);
+  color: #ffffff;
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(16, 43, 70, 0.28);
+  z-index: 80;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.action-toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1120px) {
+  .grid-rev, .grid-due, .grid-actions { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .brief { flex-direction: column; align-items: flex-start; gap: 14px; }
+}
+@media (max-width: 920px) {
+  .shell { display: block; }
+  .sidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 20px;
+    gap: 12px;
+  }
+  .sidebar-note { display: none; }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .nav a { white-space: nowrap; padding: 6px 10px; font-size: 0.82rem; }
+  .topbar { padding: 0 20px; }
+  .content { padding: 22px 20px 40px; }
+}
+@media (max-width: 640px) {
+  .metrics, .balance-grid { grid-template-columns: 1fr; }
+  .donut-wrap, .health-layout { grid-template-columns: 1fr; justify-items: start; }
+  .grid-score .dims { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Ana gezinme">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 34" fill="none" aria-hidden="true">
+  <path d="M2 27C10 11 22 2 35 2C45 2 52 8 51 16C48 11 42 9 36 10C26 11 16 19 2 27Z" fill="#00b4d8"/>
+  <path d="M2 27C16 19 26 11 36 10C41 9.5 46 11 49 14C42 13 35 16 34 22C33 27 39 30 48 27C53 25 58 22 62 19C54 29 42 33 29 31C19 30 10 28 2 27Z" fill="#102b46"/>
+  <path d="M22 29C20 20 26 12 36 11C31 15 30 22 35 26C41 30 51 26 62 19C53 27 42 32 31 31C27 31 24 30 22 29Z" fill="#0078d4"/>
+</svg>
+      <span class="brand-product">Core <span class="version-pill">v1</span></span>
+    </div>
+    <nav class="nav" aria-label="Bölümler">
+      <a class="active" href="#genel">
+        <svg viewBox="0 0 20 20" fill="none" stroke-width="1.7"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
+        Genel bakış
+      </a>
+      <a href="#gelir">
+        <svg viewBox="0 0 20 20" fill="none" stroke-width="1.7"><path d="M3 14l4.5-4.5 3.5 3L17 6"/><path d="M13 6h4v4"/></svg>
+        Gelir &amp; Müşteri
+      </a>
+      <a href="#karlilik">
+        <svg viewBox="0 0 20 20" fill="none" stroke-width="1.7"><path d="M4 15V9M10 15V5M16 15v-4"/><path d="M3 15h14"/></svg>
+        Kârlılık &amp; Tedarikçi
+      </a>
+      <a href="#vade">
+        <svg viewBox="0 0 20 20" fill="none" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>
+        Vade &amp; Yaşlandırma
+      </a>
+      <a href="#skor">
+        <svg viewBox="0 0 20 20" fill="none" stroke-width="1.7"><path d="M10 3l6 3v5c0 3.5-2.5 5.8-6 7-3.5-1.2-6-3.5-6-7V6l6-3z"/></svg>
+        Finansal skor
+      </a>
+      <a href="#denge">
+        <svg viewBox="0 0 20 20" fill="none" stroke-width="1.7"><path d="M3 7h14M3 13h14M7 4v12M13 4v12"/></svg>
+        Alacak &amp; Borç
+      </a>
+      <a href="#aksiyonlar">
+        <svg viewBox="0 0 20 20" fill="none" stroke-width="1.7"><path d="M10 3a4.5 4.5 0 0 1 4.5 4.5v3.2l1.3 2a.7.7 0 0 1-.6 1.1H4.8a.7.7 0 0 1-.6-1.1l1.3-2V7.5A4.5 4.5 0 0 1 10 3Z"/><path d="M8.3 15.8a1.9 1.9 0 0 0 3.4 0"/></svg>
+        Aksiyon Merkezi
+        <span class="nav-pill" id="nav-overdue-count"></span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main" id="genel">
+    <header class="topbar">
+      <span class="topbar-title">Finansal İzleme Paneli</span>
+      <div class="topbar-right">
+        <select id="top-customer-filter" class="top-customer-select" aria-label="Müşteri filtresi"><option value="ALL">Tüm Müşteriler</option><option value="M001">Müşteri A</option><option value="M002">Müşteri B</option><option value="M003">Müşteri C</option><option value="M004">Müşteri D</option><option value="M005">Müşteri E</option><option value="M006">Müşteri F</option><option value="M007">Müşteri G</option><option value="M008">Müşteri H</option></select>
+        <span class="period-tag">2026 Mali Dönemi</span>
+        <div id="core-tenant-slot" class="tenant-slot"></div>
+        <div class="more-menu-wrap">
+          <button type="button" class="icon-btn" id="more-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Menü">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4.5" r="1.65"/><circle cx="10" cy="10" r="1.65"/><circle cx="10" cy="15.5" r="1.65"/></svg>
+          </button>
+          <div class="more-menu" id="more-menu" role="menu" hidden>
+            <button type="button" class="more-menu-item" id="export-csv" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9.5m0 0l-3.5-3.5M10 12.5l3.5-3.5M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Raporu indir (CSV)</span>
+            </button>
+            <a class="more-menu-item" href="./mobile.html" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="6" y="2.5" width="8" height="15" rx="1.8" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="14.5" r="0.8" fill="currentColor"/></svg>
+              <span>Mobil görünüm</span>
+            </a>
+            
+            <div id="core-tenant-menu-slot" class="tenant-menu-slot"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    
+
+    <div class="content">
+      <div class="intro">
+        <div>
+          <h1>Şirketin finansal özeti.</h1>
+        </div>
+        <span class="scope-label">Firma 001 · Dönem 01</span>
+      </div>
+
+      
+
+      <div class="filter-bar" id="filter-bar" hidden>
+        <div class="filter-chips" id="filter-chips"></div>
+        <button type="button" class="filter-clear" id="clear-all-filters">Filtreleri temizle</button>
+      </div>
+
+      <section class="overview" aria-label="Yönetici özeti ve temel göstergeler">
+        <div class="brief">
+          <div class="brief-copy">
+            <h2>Bugün nereden başlamalı?</h2>
+            <p id="brief-text">Dönem net cirosu 15,47 Mn TL (192 satış faturası). Zirve ay Ağu (2,03 Mn TL). Müşteri A toplam cironun %37,7 payını oluşturuyor. Tahsil edilecek alacakların %27,3 bölümü (2,30 Mn TL) gecikmiş durumda; net pozisyon (Alacak − Borç) 4,52 Mn TL.</p>
+          </div>
+          <a href="#vade">Yaşlandırma detayına git <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="metrics" id="kpi-grid" aria-label="Temel finansal göstergeler">
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-label">KDV hariç net ciro</span>
+              <span class="badge badge-good">192 fatura</span>
+            </div>
+            <div class="metric-value">15.471.775<span class="metric-cur">TL</span></div>
+            <small>Zirve ay: Ağu (2,03 Mn TL)</small>
+          </div>
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-label">Tedarikçi gideri</span>
+              <span class="badge badge-good">4 tedarikçi</span>
+            </div>
+            <div class="metric-value">10.125.334<span class="metric-cur">TL</span></div>
+            <small>48 alım faturası (KDV hariç)</small>
+          </div>
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-label">Net kâr &amp; kârlılık</span>
+              <span class="badge badge-good">%34,6 marj</span>
+            </div>
+            <div class="metric-value">5.346.442<span class="metric-cur">TL</span></div>
+            <small>Gelir − tedarikçi gideri</small>
+          </div>
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-label">Tahsil edilecek alacak</span>
+              <span class="badge badge-warn">%27,3 gecikmiş</span>
+            </div>
+            <div class="metric-value">8.432.942<span class="metric-cur">TL</span></div>
+            <small>Gecikmiş alacak: 2.303.593 TL</small>
+          </div>
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-label">Ödenecek borç</span>
+              <span class="badge badge-good">Dengeli</span>
+            </div>
+            <div class="metric-value">3.910.561<span class="metric-cur">TL</span></div>
+            <small>Net pozisyon (Alacak − Borç): 4.522.381 TL</small>
+          </div>
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-label">Finansal skor</span>
+              <span class="badge badge-good">İyi</span>
+            </div>
+            <div class="metric-value">74<span class="metric-cur">/ 100</span></div>
+            <div class="meter" aria-hidden="true"><span class="fill-good" style="width:74%"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-heading" id="gelir">
+        <div>
+          <h2>Gelir ve müşteri yapısı</h2>
+          <p>Bir aya veya müşteriye tıklayarak tüm paneli canlı filtreleyebilirsiniz.</p>
+        </div>
+      </div>
+      <section class="grid-rev" aria-label="Gelir ve müşteri grafikleri">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Aylık gelir trendi</h3>
+              <p class="panel-sub" id="rev-sub">KDV hariç net ciro: 15.471.775 TL</p>
+            </div>
+            <div class="filter-wrap">
+              <label for="customer-filter">Müşteri</label>
+              <select id="customer-filter"><option value="ALL">Tüm Müşteriler</option><option value="M001">Müşteri A</option><option value="M002">Müşteri B</option><option value="M003">Müşteri C</option><option value="M004">Müşteri D</option><option value="M005">Müşteri E</option><option value="M006">Müşteri F</option><option value="M007">Müşteri G</option><option value="M008">Müşteri H</option></select>
+            </div>
+          </div>
+          <div id="rev-chart"><svg viewBox="0 0 560 214" class="bar-svg" role="img"><line x1="46.0" y1="184.0" x2="552.0" y2="184.0" class="grid-line"/><text x="38.0" y="187.5" text-anchor="end" class="y-label">0</text><line x1="46.0" y1="127.9" x2="552.0" y2="127.9" class="grid-line"/><text x="38.0" y="131.4" text-anchor="end" class="y-label">750B</text><line x1="46.0" y1="71.8" x2="552.0" y2="71.8" class="grid-line"/><text x="38.0" y="75.3" text-anchor="end" class="y-label">1,5M</text><line x1="46.0" y1="14.0" x2="552.0" y2="14.0" class="grid-line"/><text x="38.0" y="17.5" text-anchor="end" class="y-label">2,3M</text><g class="bar-item" data-kind="rev" data-index="0" tabindex="0" role="button" aria-label="Oca 2026: 685.067 TL (16 fatura)"><rect x="54.0" y="132.8" width="26.1" height="51.2" rx="4" fill="#0078d4"><title>Oca 2026: 685.067 TL (16 fatura)</title></rect><text x="67.1" y="205.0" text-anchor="middle" class="axis-label">Oca</text></g><g class="bar-item" data-kind="rev" data-index="1" tabindex="0" role="button" aria-label="Şub 2026: 827.890 TL (16 fatura)"><rect x="96.2" y="122.1" width="26.1" height="61.9" rx="4" fill="#0078d4"><title>Şub 2026: 827.890 TL (16 fatura)</title></rect><text x="109.2" y="205.0" text-anchor="middle" class="axis-label">Şub</text></g><g class="bar-item" data-kind="rev" data-index="2" tabindex="0" role="button" aria-label="Mar 2026: 878.193 TL (16 fatura)"><rect x="138.3" y="118.3" width="26.1" height="65.7" rx="4" fill="#0078d4"><title>Mar 2026: 878.193 TL (16 fatura)</title></rect><text x="151.4" y="205.0" text-anchor="middle" class="axis-label">Mar</text></g><g class="bar-item" data-kind="rev" data-index="3" tabindex="0" role="button" aria-label="Nis 2026: 1.251.270 TL (16 fatura)"><rect x="180.5" y="90.4" width="26.1" height="93.6" rx="4" fill="#0078d4"><title>Nis 2026: 1.251.270 TL (16 fatura)</title></rect><text x="193.6" y="205.0" text-anchor="middle" class="axis-label">Nis</text></g><g class="bar-item" data-kind="rev" data-index="4" tabindex="0" role="button" aria-label="May 2026: 1.377.490 TL (16 fatura)"><rect x="222.7" y="81.0" width="26.1" height="103.0" rx="4" fill="#0078d4"><title>May 2026: 1.377.490 TL (16 fatura)</title></rect><text x="235.7" y="205.0" text-anchor="middle" class="axis-label">May</text></g><g class="bar-item" data-kind="rev" data-index="5" tabindex="0" role="button" aria-label="Haz 2026: 1.249.386 TL (16 fatura)"><rect x="264.8" y="90.5" width="26.1" height="93.5" rx="4" fill="#0078d4"><title>Haz 2026: 1.249.386 TL (16 fatura)</title></rect><text x="277.9" y="205.0" text-anchor="middle" class="axis-label">Haz</text></g><g class="bar-item" data-kind="rev" data-index="6" tabindex="0" role="button" aria-label="Tem 2026: 1.602.214 TL (16 fatura)"><rect x="307.0" y="64.1" width="26.1" height="119.9" rx="4" fill="#0078d4"><title>Tem 2026: 1.602.214 TL (16 fatura)</title></rect><text x="320.1" y="205.0" text-anchor="middle" class="axis-label">Tem</text></g><g class="bar-item" data-kind="rev" data-index="7" tabindex="0" role="button" aria-label="Ağu 2026: 2.029.115 TL (16 fatura)"><rect x="349.2" y="32.2" width="26.1" height="151.8" rx="4" fill="#102b46"><title>Ağu 2026: 2.029.115 TL (16 fatura)</title></rect><text x="362.2" y="205.0" text-anchor="middle" class="axis-label">Ağu</text></g><g class="bar-item" data-kind="rev" data-index="8" tabindex="0" role="button" aria-label="Eyl 2026: 1.749.774 TL (16 fatura)"><rect x="391.3" y="53.1" width="26.1" height="130.9" rx="4" fill="#0078d4"><title>Eyl 2026: 1.749.774 TL (16 fatura)</title></rect><text x="404.4" y="205.0" text-anchor="middle" class="axis-label">Eyl</text></g><g class="bar-item" data-kind="rev" data-index="9" tabindex="0" role="button" aria-label="Eki 2026: 1.612.046 TL (16 fatura)"><rect x="433.5" y="63.4" width="26.1" height="120.6" rx="4" fill="#0078d4"><title>Eki 2026: 1.612.046 TL (16 fatura)</title></rect><text x="446.6" y="205.0" text-anchor="middle" class="axis-label">Eki</text></g><g class="bar-item" data-kind="rev" data-index="10" tabindex="0" role="button" aria-label="Kas 2026: 1.256.778 TL (16 fatura)"><rect x="475.7" y="90.0" width="26.1" height="94.0" rx="4" fill="#0078d4"><title>Kas 2026: 1.256.778 TL (16 fatura)</title></rect><text x="488.7" y="205.0" text-anchor="middle" class="axis-label">Kas</text></g><g class="bar-item" data-kind="rev" data-index="11" tabindex="0" role="button" aria-label="Ara 2026: 952.553 TL (16 fatura)"><rect x="517.8" y="112.7" width="26.1" height="71.3" rx="4" fill="#0078d4"><title>Ara 2026: 952.553 TL (16 fatura)</title></rect><text x="530.9" y="205.0" text-anchor="middle" class="axis-label">Ara</text></g></svg></div>
+          <div class="readout">
+            <span id="rev-readout">Zirve ay: Ağu 2026 · 2.029.115 TL (16 fatura)</span>
+            <span class="legend-inline">
+              <span><i class="swatch" style="background:#0078d4"></i>Aylık ciro</span>
+              <span><i class="swatch" style="background:#102b46"></i>Zirve / Seçili</span>
+            </span>
+          </div>
+          <div class="drill-strip" id="month-detail" hidden></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 id="donut-title">Müşteri dağılımı</h3>
+              <p class="panel-sub" id="donut-sub">Dilime veya müşteriye tıklayarak filtreleyin</p>
+            </div>
+            <span class="badge badge-good" id="donut-badge">8 aktif müşteri</span>
+          </div>
+          <div class="donut-wrap">
+            <div id="donut-chart"><svg viewBox="0 0 184 184" class="donut-svg" role="img" aria-label="Müşteri gelir dağılımı"><circle cx="92" cy="92" r="70" fill="none" stroke="#edf2f7" stroke-width="20"/><circle cx="92.0" cy="92.0" r="70.0" fill="none" stroke="#0078d4" stroke-width="20" stroke-dasharray="163.83 439.82" stroke-dashoffset="-0.00" transform="rotate(-90 92.0 92.0)"><title>Müşteri A: 5.833.579 TL (%37,7)</title></circle><circle cx="92.0" cy="92.0" r="70.0" fill="none" stroke="#e06d1b" stroke-width="20" stroke-dasharray="82.24 439.82" stroke-dashoffset="-165.83" transform="rotate(-90 92.0 92.0)"><title>Müşteri B: 2.963.238 TL (%19,1)</title></circle><circle cx="92.0" cy="92.0" r="70.0" fill="none" stroke="#0f8a65" stroke-width="20" stroke-dasharray="60.46 439.82" stroke-dashoffset="-250.07" transform="rotate(-90 92.0 92.0)"><title>Müşteri C: 2.197.072 TL (%14,2)</title></circle><circle cx="92.0" cy="92.0" r="70.0" fill="none" stroke="#94a3b8" stroke-width="20" stroke-dasharray="125.29 439.82" stroke-dashoffset="-312.53" transform="rotate(-90 92.0 92.0)"><title>Diğer müşteriler: 4.477.886 TL (%28,9)</title></circle><text x="92" y="88" text-anchor="middle" class="donut-total">15,47 Mn</text><text x="92" y="106" text-anchor="middle" class="donut-sub">TL net ciro</text></svg></div>
+            <ul class="donut-legend" id="donut-legend"><li><span class="dot" style="background:#0078d4"></span><div class="leg-meta"><span class="leg-name">Müşteri A</span><span class="leg-amt">5,83 Mn TL</span></div><strong class="leg-pct">%37,7</strong></li><li><span class="dot" style="background:#e06d1b"></span><div class="leg-meta"><span class="leg-name">Müşteri B</span><span class="leg-amt">2,96 Mn TL</span></div><strong class="leg-pct">%19,1</strong></li><li><span class="dot" style="background:#0f8a65"></span><div class="leg-meta"><span class="leg-name">Müşteri C</span><span class="leg-amt">2,20 Mn TL</span></div><strong class="leg-pct">%14,2</strong></li><li><span class="dot" style="background:#94a3b8"></span><div class="leg-meta"><span class="leg-name">Diğer müşteriler</span><span class="leg-amt">4,48 Mn TL</span></div><strong class="leg-pct">%28,9</strong></li></ul>
+          </div>
+          <div class="conc-foot" id="conc-foot">
+            <span>En büyük müşteri: <strong>%37,7</strong></span>
+            <span>İlk 3 müşteri: <strong>%71,1</strong></span>
+          </div>
+        </article>
+      </section>
+
+      <div class="section-heading" id="karlilik">
+        <div>
+          <h2>Kârlılık ve ödeme yapılan firmalar</h2>
+          <p>Satış geliri ile tedarikçi alım giderleri karşılaştırılarak dönem net kârı ve kâr marjı hesaplanır.</p>
+        </div>
+      </div>
+      <section class="stack-full" aria-label="Kârlılık ve tedarikçi ödemeleri">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Aylık gelir, gider ve kâr trendi</h3>
+              <p class="panel-sub" id="profit-sub">Net kâr: 5.346.442 TL · Kâr marjı %34,6</p>
+            </div>
+            <span class="badge badge-good">%34,6 kâr marjı</span>
+          </div>
+          <div id="profit-chart"></div>
+          <div class="readout" id="profit-readout">
+            <span>Toplam tedarikçi gideri: <strong>10.125.334 TL</strong> · Net kâr: <strong>5.346.442 TL</strong></span>
+            <span class="legend-inline">
+              <span><i class="swatch" style="background:#0078d4"></i>Satış geliri</span>
+              <span><i class="swatch" style="background:#e06d1b"></i>Tedarikçi gideri</span>
+            </span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div>
+            <h3>Gelir ve gider kırılımı</h3>
+            <p class="panel-sub">Dönem geneli, KDV hariç ve iadeler düşülmüş. Kaynak eşlemesi olmayan faturalar sınıflandırılmamış görünür.</p>
+          </div></div>
+          <div class="grid-due">
+            <table class="data-table">
+              <thead><tr><th scope="col">Gelir kategorisi</th><th scope="col" class="num">Net tutar</th></tr></thead>
+              <tbody><tr><th scope="row">Hizmet geliri</th><td class="num">3.645.509,97 TL</td></tr><tr><th scope="row">Sınıflandırılmamış</th><td class="num">3.029.448,05 TL</td></tr><tr><th scope="row">Ürün satışı</th><td class="num">8.796.817,33 TL</td></tr></tbody>
+              <tfoot><tr><th scope="row">Toplam net ciro</th><td class="num">15.471.775,35 TL</td></tr></tfoot>
+            </table>
+            <table class="data-table">
+              <thead><tr><th scope="col">Gider kategorisi</th><th scope="col" class="num">Net tutar</th></tr></thead>
+              <tbody><tr><th scope="row">Dış hizmetler</th><td class="num">1.491.096,83 TL</td></tr><tr><th scope="row">Ham madde</th><td class="num">6.413.475,48 TL</td></tr><tr><th scope="row">Lojistik</th><td class="num">2.220.761,45 TL</td></tr></tbody>
+              <tfoot><tr><th scope="row">Toplam tedarikçi gideri</th><td class="num">10.125.333,76 TL</td></tr></tfoot>
+            </table>
+          </div>
+          <p class="panel-sub">Gösterge kapsam farkı, tablodaki fatura toplamını mevcut kârlılık göstergesiyle uzlaştırır.</p>
+          <p><strong>Maaşlar:</strong> 320.000,00 TL.
+            <span class="panel-sub">Varsa kurgu bordro örneğidir; ana kâr hesabına dahil değildir.</span></p>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Ödeme yapılan firmalar (Tedarikçiler)</h3>
+              <p class="panel-sub">Tedarikçi bazında alım gideri, yapılan ödeme ve kalan borç durumu</p>
+              <p class="panel-sub" id="payment-draft-help">Banka talimatı yalnızca bir e-posta taslağı açar. Alıcıyı ve ödeme bilgilerini göndermeden önce doğrulayın.</p>
+            </div>
+            <span class="badge badge-good">4 tedarikçi</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tedarikçi</th>
+                  <th scope="col" class="num">Alım / Gider</th>
+                  <th scope="col" class="num">Pay</th>
+                  <th scope="col" class="num">Ödenen</th>
+                  <th scope="col" class="num">Ödenecek Borç</th>
+                  <th scope="col">Durum</th>
+                  <th scope="col">Ödeme talimatı</th>
+                </tr>
+              </thead>
+              <tbody id="vendor-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <div class="section-heading" id="vade">
+        <div>
+          <h2>Tahsilat, vade takvimi ve yaşlandırma</h2>
+          <p>Ay veya yaşlandırma kovasına tıklayarak detaylı kırılıma geçin.</p>
+        </div>
+      </div>
+      <section class="grid-due" aria-label="Vade ve yaşlandırma grafikleri">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Vade takvimi</h3>
+              <p class="panel-sub" id="due-sub">Vade aylarına göre beklenen tahsilat · Ort. vade 44 gün</p>
+            </div>
+            <span class="badge badge-good" id="due-scope-badge">Tüm Müşteriler</span>
+          </div>
+          <div id="due-chart"><svg viewBox="0 0 560 214" class="bar-svg" role="img"><line x1="46.0" y1="184.0" x2="552.0" y2="184.0" class="grid-line"/><text x="38.0" y="187.5" text-anchor="end" class="y-label">0</text><line x1="46.0" y1="127.9" x2="552.0" y2="127.9" class="grid-line"/><text x="38.0" y="131.4" text-anchor="end" class="y-label">700B</text><line x1="46.0" y1="71.8" x2="552.0" y2="71.8" class="grid-line"/><text x="38.0" y="75.3" text-anchor="end" class="y-label">1,4M</text><line x1="46.0" y1="14.0" x2="552.0" y2="14.0" class="grid-line"/><text x="38.0" y="17.5" text-anchor="end" class="y-label">2,1M</text><g class="bar-item" data-kind="due" data-index="0" tabindex="0" role="button" aria-label="Oca 2026 (Geçmiş): 0 TL"><rect x="54.0" y="182.0" width="26.1" height="2.0" rx="4" fill="#93c5fd"><title>Oca 2026 (Geçmiş): 0 TL</title></rect><text x="67.1" y="205.0" text-anchor="middle" class="axis-label">Oca</text></g><g class="bar-item" data-kind="due" data-index="1" tabindex="0" role="button" aria-label="Şub 2026 (Geçmiş): 18.747 TL"><rect x="96.2" y="181.0" width="26.1" height="3.0" rx="4" fill="#93c5fd"><title>Şub 2026 (Geçmiş): 18.747 TL</title></rect><text x="109.2" y="205.0" text-anchor="middle" class="axis-label">Şub</text></g><g class="bar-item" data-kind="due" data-index="2" tabindex="0" role="button" aria-label="Mar 2026 (Geçmiş): 31.363 TL"><rect x="138.3" y="181.0" width="26.1" height="3.0" rx="4" fill="#93c5fd"><title>Mar 2026 (Geçmiş): 31.363 TL</title></rect><text x="151.4" y="205.0" text-anchor="middle" class="axis-label">Mar</text></g><g class="bar-item" data-kind="due" data-index="3" tabindex="0" role="button" aria-label="Nis 2026 (Geçmiş): 40.056 TL"><rect x="180.5" y="180.8" width="26.1" height="3.2" rx="4" fill="#93c5fd"><title>Nis 2026 (Geçmiş): 40.056 TL</title></rect><text x="193.6" y="205.0" text-anchor="middle" class="axis-label">Nis</text></g><g class="bar-item" data-kind="due" data-index="4" tabindex="0" role="button" aria-label="May 2026 (Geçmiş): 56.936 TL"><rect x="222.7" y="179.4" width="26.1" height="4.6" rx="4" fill="#93c5fd"><title>May 2026 (Geçmiş): 56.936 TL</title></rect><text x="235.7" y="205.0" text-anchor="middle" class="axis-label">May</text></g><g class="bar-item" data-kind="due" data-index="5" tabindex="0" role="button" aria-label="Haz 2026 (Geçmiş): 77.401 TL"><rect x="264.8" y="177.8" width="26.1" height="6.2" rx="4" fill="#93c5fd"><title>Haz 2026 (Geçmiş): 77.401 TL</title></rect><text x="277.9" y="205.0" text-anchor="middle" class="axis-label">Haz</text></g><g class="bar-item" data-kind="due" data-index="6" tabindex="0" role="button" aria-label="Tem 2026 (Geçmiş): 162.778 TL"><rect x="307.0" y="171.0" width="26.1" height="13.0" rx="4" fill="#93c5fd"><title>Tem 2026 (Geçmiş): 162.778 TL</title></rect><text x="320.1" y="205.0" text-anchor="middle" class="axis-label">Tem</text></g><g class="bar-item" data-kind="due" data-index="7" tabindex="0" role="button" aria-label="Ağu 2026 (Geçmiş): 565.277 TL"><rect x="349.2" y="138.7" width="26.1" height="45.3" rx="4" fill="#93c5fd"><title>Ağu 2026 (Geçmiş): 565.277 TL</title></rect><text x="362.2" y="205.0" text-anchor="middle" class="axis-label">Ağu</text></g><g class="bar-item" data-kind="due" data-index="8" tabindex="0" role="button" aria-label="Eyl 2026 (Geçmiş): 737.039 TL"><rect x="391.3" y="124.9" width="26.1" height="59.1" rx="4" fill="#93c5fd"><title>Eyl 2026 (Geçmiş): 737.039 TL</title></rect><text x="404.4" y="205.0" text-anchor="middle" class="axis-label">Eyl</text></g><g class="bar-item" data-kind="due" data-index="9" tabindex="0" role="button" aria-label="Eki 2026 (Yaklaşan): 1.619.884 TL"><rect x="433.5" y="54.2" width="26.1" height="129.8" rx="4" fill="#0078d4"><title>Eki 2026 (Yaklaşan): 1.619.884 TL</title></rect><text x="446.6" y="205.0" text-anchor="middle" class="axis-label">Eki</text></g><g class="bar-item" data-kind="due" data-index="10" tabindex="0" role="button" aria-label="Kas 2026 (Yaklaşan): 1.894.275 TL"><rect x="475.7" y="32.2" width="26.1" height="151.8" rx="4" fill="#0078d4"><title>Kas 2026 (Yaklaşan): 1.894.275 TL</title></rect><text x="488.7" y="205.0" text-anchor="middle" class="axis-label">Kas</text></g><g class="bar-item" data-kind="due" data-index="11" tabindex="0" role="button" aria-label="Ara 2026 (Yaklaşan): 1.515.897 TL"><rect x="517.8" y="62.5" width="26.1" height="121.5" rx="4" fill="#0078d4"><title>Ara 2026 (Yaklaşan): 1.515.897 TL</title></rect><text x="530.9" y="205.0" text-anchor="middle" class="axis-label">Ara</text></g></svg></div>
+          <div class="readout">
+            <span id="due-readout">Yaklaşan vadeler toplamı: 5.030.056 TL · Ort. vade 44 gün</span>
+            <span class="legend-inline">
+              <span><i class="swatch" style="background:#93c5fd"></i>Geçmiş</span>
+              <span><i class="swatch" style="background:#0078d4"></i>Yaklaşan</span>
+            </span>
+          </div>
+          <div class="terms-row"><span class="term-pill">30 gün vade · %35 · 6,81 Mn TL</span><span class="term-pill">45 gün vade · %44 · 8,36 Mn TL</span><span class="term-pill">60 gün vade · %18 · 3,41 Mn TL</span><span class="term-pill">90 gün vade · %3 · 600 B TL</span></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Alacak yaşlandırma</h3>
+              <p class="panel-sub" id="aging-sub">Tahsil edilecek alacak: 8.432.942 TL</p>
+            </div>
+            <span class="badge badge-warn" id="aging-badge">126 gecikmiş fatura</span>
+          </div>
+          <div id="aging-chart"><svg viewBox="0 0 490 214" class="bar-svg" role="img" aria-label="Alacak yaşlandırma dağılımı"><line x1="12.0" y1="182.0" x2="478.0" y2="182.0" class="grid-line"/><g class="bar-item"><text x="58.6" y="41.1" text-anchor="middle" class="bar-val">6,13 Mn TL</text><rect x="27.8" y="48.1" width="61.5" height="133.9" rx="5" fill="#0078d4"><title>Vadesi gelmemiş: 6.129.349 TL (66 kalem)</title></rect><text x="58.6" y="204.0" text-anchor="middle" class="axis-label">Vadesi gelm.</text></g><g class="bar-item"><text x="151.8" y="148.7" text-anchor="middle" class="bar-val">1,20 Mn TL</text><rect x="121.0" y="155.7" width="61.5" height="26.3" rx="5" fill="#e06d1b"><title>1–30 gün: 1.204.672 TL (16 kalem)</title></rect><text x="151.8" y="204.0" text-anchor="middle" class="axis-label">1–30 gün</text></g><g class="bar-item"><text x="245.0" y="162.2" text-anchor="middle" class="bar-val">586 B TL</text><rect x="214.2" y="169.2" width="61.5" height="12.8" rx="5" fill="#e06d1b"><title>31–60 gün: 585.718 TL (16 kalem)</title></rect><text x="245.0" y="204.0" text-anchor="middle" class="axis-label">31–60 gün</text></g><g class="bar-item"><text x="338.2" y="169.4" text-anchor="middle" class="bar-val">257 B TL</text><rect x="307.4" y="176.4" width="61.5" height="5.6" rx="5" fill="#e06d1b"><title>61–90 gün: 256.579 TL (16 kalem)</title></rect><text x="338.2" y="204.0" text-anchor="middle" class="axis-label">61–90 gün</text></g><g class="bar-item"><text x="431.4" y="169.4" text-anchor="middle" class="bar-val">257 B TL</text><rect x="400.6" y="176.4" width="61.5" height="5.6" rx="5" fill="#e06d1b"><title>90+ gün: 256.624 TL (78 kalem)</title></rect><text x="431.4" y="204.0" text-anchor="middle" class="axis-label">90+ gün</text></g></svg></div>
+          <div class="readout" id="aging-readout">
+            <span>Gecikmiş alacak toplamı: <strong>2.303.593 TL</strong> (%27,3)</span>
+            <span class="legend-inline">
+              <span><i class="swatch" style="background:#0078d4"></i>Vadesi gelmemiş</span>
+              <span><i class="swatch" style="background:#e06d1b"></i>Gecikmiş alacak</span>
+            </span>
+          </div>
+          <div class="drill-strip" id="aging-detail" hidden></div>
+        </article>
+      </section>
+
+      <div class="section-heading" id="skor">
+        <div>
+          <h2>Finansal skor ve müşteri risk özeti</h2>
+          <p>Dört boyutta şirket sağlık puanı ve müşteri bazlı alacak takibi.</p>
+        </div>
+      </div>
+      <section class="grid-score" aria-label="Finansal skor ve müşteri tablosu">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Finansal skor</h3>
+              <p class="panel-sub">Tahsilat, çeşitlilik, vade ve bakiye dengesi</p>
+            </div>
+            <span class="badge badge-good">74 / 100</span>
+          </div>
+          <div class="health-layout">
+            <div><svg viewBox="0 0 148 148" class="ring-svg" role="img" aria-label="Finansal skor 74 / 100, İyi"><circle cx="74" cy="74" r="56" fill="none" stroke="#e6eef5" stroke-width="13"/><circle cx="74" cy="74" r="56" fill="none" stroke="#0078d4" stroke-width="13" stroke-linecap="round" stroke-dasharray="260.4 351.9" transform="rotate(-90 74 74)"/><text x="74" y="69" text-anchor="middle" class="ring-score">74</text><text x="74" y="90" text-anchor="middle" class="ring-label">İyi</text></svg></div>
+            <div class="dims"><div class="dim-row"><div class="dim-head"><span>Tahsilat disiplini</span><span class="badge badge-good">İyi · 74</span></div><div class="meter"><span class="fill-good" style="width:74%"></span></div><p class="dim-detail">Gecikmiş alacak oranı %27,3</p></div><div class="dim-row"><div class="dim-head"><span>Müşteri çeşitliliği</span><span class="badge badge-warn">İzlenmeli · 55</span></div><div class="meter"><span class="fill-warn" style="width:55%"></span></div><p class="dim-detail">En büyük müşteri %37,7 · İlk 3 %71,1</p></div><div class="dim-row"><div class="dim-head"><span>Vade yapısı</span><span class="badge badge-good">İyi · 92</span></div><div class="meter"><span class="fill-good" style="width:92%"></span></div><p class="dim-detail">Ortalama vade 44 gün (hedef ≤ 45 gün)</p></div><div class="dim-row"><div class="dim-head"><span>Alacak–borç dengesi</span><span class="badge badge-good">Dengeli · 80</span></div><div class="meter"><span class="fill-good" style="width:80%"></span></div><p class="dim-detail">Alacak / Borç oranı 2,16x</p></div></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 id="table-title">Öne çıkan müşteriler</h3>
+              <p class="panel-sub" id="table-sub">Satıra tıklayarak üstteki tüm grafikleri müşteri bazında filtreleyin</p>
+            </div>
+            <button type="button" class="action" id="reset-filter">Tüm Müşteriler</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Müşteri</th>
+                  <th scope="col" class="num" id="th-rev">Net Ciro</th>
+                  <th scope="col" class="num" id="th-share">Pay</th>
+                  <th scope="col" class="num">Tahsil Edilecek</th>
+                  <th scope="col" class="num">Gecikmiş Alacak</th>
+                  <th scope="col">Durum</th>
+                </tr>
+              </thead>
+              <tbody id="cust-tbody"><tr class="cust-row" data-code="M001" tabindex="0"><td><strong>Müşteri A</strong><span class="sub-code">M001 · 24 fatura</span></td><td class="num">5.833.579 TL</td><td class="num">%37,7</td><td class="num">3.443.398 TL</td><td class="num overdue-cell">1.270.596 TL</td><td><span class="badge badge-warn">İzlenmeli</span></td></tr><tr class="cust-row" data-code="M002" tabindex="0"><td><strong>Müşteri B</strong><span class="sub-code">M002 · 24 fatura</span></td><td class="num">2.963.238 TL</td><td class="num">%19,1</td><td class="num">978.049 TL</td><td class="num overdue-cell">82.018 TL</td><td><span class="badge badge-good">İyi</span></td></tr><tr class="cust-row" data-code="M003" tabindex="0"><td><strong>Müşteri C</strong><span class="sub-code">M003 · 24 fatura</span></td><td class="num">2.197.072 TL</td><td class="num">%14,2</td><td class="num">1.591.182 TL</td><td class="num overdue-cell">276.709 TL</td><td><span class="badge badge-good">İyi</span></td></tr><tr class="cust-row" data-code="M004" tabindex="0"><td><strong>Müşteri D</strong><span class="sub-code">M004 · 24 fatura</span></td><td class="num">1.448.438 TL</td><td class="num">%9,4</td><td class="num">921.755 TL</td><td class="num overdue-cell">395.315 TL</td><td><span class="badge badge-warn">İzlenmeli</span></td></tr><tr class="cust-row" data-code="M005" tabindex="0"><td><strong>Müşteri E</strong><span class="sub-code">M005 · 24 fatura</span></td><td class="num">1.129.167 TL</td><td class="num">%7,3</td><td class="num">402.523 TL</td><td class="num overdue-cell">35.123 TL</td><td><span class="badge badge-good">İyi</span></td></tr><tr class="cust-row" data-code="M006" tabindex="0"><td><strong>Müşteri F</strong><span class="sub-code">M006 · 24 fatura</span></td><td class="num">754.960 TL</td><td class="num">%4,9</td><td class="num">289.126 TL</td><td class="num overdue-cell">17.620 TL</td><td><span class="badge badge-good">İyi</span></td></tr><tr class="cust-row" data-code="M007" tabindex="0"><td><strong>Müşteri G</strong><span class="sub-code">M007 · 24 fatura</span></td><td class="num">645.500 TL</td><td class="num">%4,2</td><td class="num">350.497 TL</td><td class="num overdue-cell">127.969 TL</td><td><span class="badge badge-warn">İzlenmeli</span></td></tr><tr class="cust-row" data-code="M008" tabindex="0"><td><strong>Müşteri H</strong><span class="sub-code">M008 · 24 fatura</span></td><td class="num">499.821 TL</td><td class="num">%3,2</td><td class="num">456.410 TL</td><td class="num overdue-cell">98.244 TL</td><td><span class="badge badge-good">İyi</span></td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="balance-band" id="denge" aria-label="Alacak ve borç dengesi">
+        <div class="panel-head">
+          <div>
+            <h3>Alacak ve borç dengesi</h3>
+            <p class="panel-sub">Tahsil edilecek alacaklar ile ödenecek tedarikçi borçları yan yana karşılaştırılır.</p>
+          </div>
+        </div>
+        <div class="balance-grid">
+          <div class="balance-box">
+            <h4>Tahsil edilecek alacaklar</h4>
+            <div class="bal-metric">
+              <div class="bal-row"><span>Vadesi gelmemiş alacak</span><strong>6.129.349 TL</strong></div>
+              <div class="bal-track"><span style="width:100.0%;background:#7dc4ff"></span></div>
+            </div>
+            <div class="bal-metric">
+              <div class="bal-row"><span>Gecikmiş alacak</span><strong>2.303.593 TL</strong></div>
+              <div class="bal-track"><span style="width:37.6%;background:#f08036"></span></div>
+            </div>
+            <p class="bal-caption">Toplam tahsil edilecek alacak: 8.432.942 TL</p>
+          </div>
+          <div class="balance-box">
+            <h4>Ödenecek borçlar</h4>
+            <div class="bal-metric">
+              <div class="bal-row"><span>Vadesi gelmemiş borç</span><strong>3.267.684 TL</strong></div>
+              <div class="bal-track"><span style="width:53.3%;background:#7dc4ff"></span></div>
+            </div>
+            <div class="bal-metric">
+              <div class="bal-row"><span>Gecikmiş borç</span><strong>642.877 TL</strong></div>
+              <div class="bal-track"><span style="width:10.5%;background:#f08036"></span></div>
+            </div>
+            <p class="bal-caption">Toplam ödenecek borç: 3.910.561 TL</p>
+          </div>
+        </div>
+        <div class="balance-foot">
+          <span>Giden faturalar (KDV hariç): <strong>15.976.607 TL</strong></span>
+          <span>Gelen faturalar (KDV hariç): <strong>10.125.334 TL</strong></span>
+          <span>Net pozisyon (Alacak − Borç): <strong>4.522.381 TL</strong></span>
+        </div>
+      </section>
+
+      <div class="section-heading" id="vergi">
+        <div><h2>KDV ve vergi senaryosu</h2><p>Fatura dönemi toplamlarıdır; müşteri filtresinden etkilenmez.</p></div>
+      </div>
+      <section class="grid-due" aria-label="KDV ve vergi senaryosu">
+        <article class="panel">
+          <h3>Fatura KDV özeti</h3>
+          <p class="panel-sub">İptaller hariç, iadeler düşülmüş. İndirilebilir KDV veya beyanname hesabı değildir.</p>
+          <dl>
+            <dt>Satış KDV’si</dt><dd>3.094.355,13 TL</dd>
+            <dt>Alış KDV’si</dt><dd>2.025.066,74 TL</dd>
+            <dt>Net KDV farkı (satış − alış)</dt><dd>1.069.288,39 TL</dd>
+          </dl>
+        </article>
+        <article class="panel">
+          <h3>Kâr üzerinden tahmini vergi</h3>
+          <p class="panel-sub" id="tax-help">Pozitif dönem kârına girdiğiniz oran uygulanır. Yasal matrah, istisna ve mahsup içermez.</p>
+          <label for="tax-rate">Varsayımsal oran (%)</label>
+          <input id="tax-rate" type="number" min="0" max="100" step="any" inputmode="decimal" aria-describedby="tax-help">
+          <p>Tahmini vergi: <output id="tax-estimate" for="tax-rate" aria-live="polite">Oran girin</output></p>
+        </article>
+      </section>
+
+      <div class="section-heading" id="aksiyonlar" style="margin-top:26px">
+        <div>
+          <h2>Aksiyon Merkezi</h2>
+          <p>Gecikmiş alacaklar için tek tıkla ödeme hatırlatması oluşturun ve haftalık onaylı otomasyon kurallarını yönetin.</p>
+        </div>
+        <button type="button" class="action" id="export-rules-btn">Kural politikasını indir (JSON)</button>
+      </div>
+      <section class="grid-actions" aria-label="Aksiyon Merkezi ve otomasyon kuralları">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Öncelikli tahsilat kuyruğu</h3>
+              <p class="panel-sub" id="action-queue-sub">Vadesi geçmiş müşteriler tutara göre önceliklendirilir</p>
+            </div>
+            <span class="badge badge-warn" id="action-queue-badge">0 aksiyon</span>
+          </div>
+          <div class="action-list" id="action-queue-list"></div>
+          <div class="quick-strip">
+            <button type="button" class="btn-ghost-sm" id="open-digest-btn">Haftalık yönetici özeti taslağı</button>
+            <button type="button" class="btn-ghost-sm" id="export-vendors-csv">Tedarikçi ödeme listesi (CSV)</button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Otomatik hatırlatma kuralları</h3>
+              <p class="panel-sub">On-prem SMTP / Microsoft 365 bağlantısı ile zamanlanmış gönderim politikası</p>
+            </div>
+            <span class="badge badge-ok" id="rules-mode-badge">Onaylı taslak</span>
+          </div>
+          <div class="rule-list">
+            <div class="rule-card">
+              <div>
+                <strong>Haftalık gecikmiş alacak özeti</strong>
+                <p>Vadesi geçen müşterileri ve toplam riski her hafta yönetim ekibine özet e-posta olarak hazırlar.</p>
+                <div class="rule-controls">
+                  <select id="rule-weekly-day" class="rule-select" aria-label="Haftalık özet günü">
+                    <option value="MON">Her Pazartesi</option>
+                    <option value="TUE">Her Salı</option>
+                    <option value="WED">Her Çarşamba</option>
+                    <option value="FRI">Her Cuma</option>
+                  </select>
+                  <select id="rule-weekly-time" class="rule-select" aria-label="Haftalık özet saati">
+                    <option value="08:30">08:30</option>
+                    <option value="09:00">09:00</option>
+                    <option value="10:00">10:00</option>
+                  </select>
+                </div>
+              </div>
+              <label class="switch" aria-label="Haftalık özet aktif">
+                <input type="checkbox" id="rule-weekly-enabled" checked>
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="rule-card">
+              <div>
+                <strong>Kademeli müşteri ödeme hatırlatması</strong>
+                <p>+7 gün nazik hatırlatma, +15 gün resmi takip, +30 gün üstü finans &amp; satış eskalasyonu oluşturur.</p>
+              </div>
+              <label class="switch" aria-label="Kademeli hatırlatma aktif">
+                <input type="checkbox" id="rule-stepped-enabled" checked>
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="rule-card">
+              <div>
+                <strong>Aylık cari bakiye mutabakat taslağı</strong>
+                <p>Her ayın 28'inde açık bakiyesi bulunan müşteriler için muhasebe mutabakat e-postası hazırlar.</p>
+              </div>
+              <label class="switch" aria-label="Aylık mutabakat aktif">
+                <input type="checkbox" id="rule-recon-enabled">
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="safety-box">
+            <div>
+              <strong>Göndermeden önce onayıma sun (Taslak modu)</strong>
+              <span>Açıkken hiçbir müşteriye otomatik e-posta gönderilmez; taslaklar onay kuyruğuna düşer.</span>
+            </div>
+            <label class="switch" aria-label="İnsan onayı zorunlu">
+              <input type="checkbox" id="rule-approval-required" checked>
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </article>
+      </section>
+    </div>
+      <section class="panel" aria-labelledby="collateral-title" style="margin-top:16px">
+        <div class="panel-head"><div>
+          <h3 id="collateral-title">Teminat riski</h3>
+          <p class="panel-sub" id="collateral-help">Cari açık alacak, tanımlı teminatla karşılaştırılır. Logo demo limitleri kurgudur. Satış durdurma önerileri simülasyondur; ERP’ye yazılmaz.</p>
+        </div></div>
+        <div class="table-wrap" id="collateral-table" hidden>
+          <table class="data-table" aria-describedby="collateral-help">
+            <thead><tr><th scope="col">Müşteri</th><th scope="col" class="num">Açık alacak</th><th scope="col" class="num">Teminat limiti</th><th scope="col">Durum</th><th scope="col">Öneri</th></tr></thead>
+            <tbody id="collateral-lines"></tbody>
+          </table>
+        </div>
+        <p id="collateral-empty" hidden>Gösterilecek müşteri yok.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="recon-title" style="margin-top:16px">
+        <div class="panel-head">
+          <div>
+            <h3 id="recon-title">Cari mutabakat · açık kalemler</h3>
+            <p class="panel-sub">Kaynak anlık görüntüsündeki kalan taksitlerdir; tam cari ekstre veya geçmiş bakiye rekonstrüksiyonu değildir.</p>
+          </div>
+        </div>
+        <label for="recon-account">Cari hesap</label>
+        <select class="top-customer-select" id="recon-account"></select>
+        <p id="recon-summary" aria-live="polite"></p>
+        <div class="table-wrap" id="recon-items" hidden>
+          <table class="data-table" aria-label="Açık mutabakat kalemleri">
+            <thead><tr><th scope="col">Belge</th><th scope="col">Vade</th><th scope="col" class="num">Kalan tutar</th></tr></thead>
+            <tbody id="recon-lines"></tbody>
+          </table>
+        </div>
+        <p><button type="button" class="action" id="recon-download" hidden>Mutabakatı indir (TXT)</button>
+          <a class="action" id="recon-mail" hidden>E-posta taslağı</a></p>
+      </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="action-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 id="modal-title">Ödeme Hatırlatma Taslağı</h3>
+        <p id="modal-sub">Müşteri bakiyesine göre otomatik oluşturuldu</p>
+      </div>
+      <button type="button" class="btn-ghost-sm" id="modal-close-btn" aria-label="Kapat">Kapat</button>
+    </div>
+    <div class="modal-body">
+      <div class="tone-tabs" id="modal-tone-tabs">
+        <button type="button" class="tone-btn active" data-tone="nazik">Nazik (+7 gün)</button>
+        <button type="button" class="tone-btn" data-tone="resmi">Resmi (+15 gün)</button>
+        <button type="button" class="tone-btn" data-tone="eskalasyon">Eskalasyon (+30 gün)</button>
+      </div>
+      <div>
+        <label class="field-label" for="modal-to">Alıcı e-posta</label>
+        <input id="modal-to" class="field-input" type="email" placeholder="finans@example.invalid">
+      </div>
+      <div>
+        <label class="field-label" for="modal-subject">Konu</label>
+        <input id="modal-subject" class="field-input" type="text">
+      </div>
+      <div>
+        <label class="field-label" for="modal-body">Mesaj metni</label>
+        <textarea id="modal-body" class="field-textarea"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="modal-foot-group">
+        <a id="modal-mailto" class="btn-primary-sm" href="#">E-posta istemcisinde aç</a>
+        <button type="button" class="btn-ghost-sm" id="modal-copy-email">Metni kopyala</button>
+        <button type="button" class="btn-ghost-sm" id="modal-copy-wa">WhatsApp taslağı</button>
+      </div>
+      <button type="button" class="btn-ghost-sm" id="modal-mark-sent">Hatırlatıldı işaretle</button>
+    </div>
+  </div>
+</div>
+
+<div class="action-toast" id="action-toast" role="status" aria-live="polite"></div>
+
+<div class="chart-tip" id="chart-tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+const SNAP = {"currency": "TL", "as_of": "2026-10-15", "average_term_days": 43.8, "total_net_revenue": 15471775.35, "sales_invoice_count": 192, "balance_comparison": {"receivable_not_due": 6129349.19, "receivable_overdue": 2303592.51, "receivable_total": 8432941.7, "payable_upcoming": 3267684.22, "payable_overdue": 642876.54, "payable_total": 3910560.76, "outgoing_ex_vat": 15976607.35, "outgoing_inc_vat": 19171928.88, "incoming_ex_vat": 10125333.76, "incoming_inc_vat": 12150400.5, "net_open_position": 4522380.94}, "health": {"overall_score": 74, "overall_label": "İyi", "receivable_status": "İyi", "payable_status": "Dengeli"}, "monthly_revenue": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 685066.53, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 827889.55, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 878192.65, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 1251269.9, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 1377489.99, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 1249385.63, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 1602214.27, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 2029115.38, "invoice_count": 16, "is_peak": true}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 1749774.26, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 1612045.9, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 1256778.26, "invoice_count": 16, "is_peak": false}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 952553.03, "invoice_count": 16, "is_peak": false}], "customer_monthly_revenue": {"M001": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 160509.56, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 211304.55, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 224098.15, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 392119.85, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 482250.99, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 533612.05, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 782659.08, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 1078907.12, "invoice_count": 2, "is_peak": true}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 822181.92, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 590023.32, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 334452.5, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 221459.96, "invoice_count": 2, "is_peak": false}], "M002": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 219240.43, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 285143.41, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 296555.09, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 355756.61, "invoice_count": 2, "is_peak": true}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 291136.9, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 213484.45, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 208556.51, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 217086.17, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 205792.37, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 244071.95, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 243900.44, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 182513.95, "invoice_count": 2, "is_peak": false}], "M003": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 81478.17, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 97299.99, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 103230.74, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 143285.34, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 134535.65, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 117007.35, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 189054.68, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 253463.22, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 262627.74, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 286899.71, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 289799.44, "invoice_count": 2, "is_peak": true}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 238390.31, "invoice_count": 2, "is_peak": false}], "M004": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 57822.7, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 60370.98, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 80990.43, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 135131.39, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 202451.36, "invoice_count": 2, "is_peak": true}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 111792.47, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 99707.6, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 132493.33, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 164573.93, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 202040.73, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 129027.06, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 72035.65, "invoice_count": 2, "is_peak": false}], "M005": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 61503.79, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 55665.59, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 68853.85, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 91324.23, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 106208.49, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 106686.86, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 128106.04, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 137443.52, "invoice_count": 2, "is_peak": true}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 107947.4, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 101442.59, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 81474.1, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 82510.11, "invoice_count": 2, "is_peak": false}], "M006": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 66183.47, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 70778.62, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 51899.4, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 52792.44, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 52093.02, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 43015.33, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 47102.76, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 57941.06, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 67880.16, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 79820.18, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 83943.09, "invoice_count": 2, "is_peak": true}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 81510.65, "invoice_count": 2, "is_peak": false}], "M007": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 24189.62, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 30346.54, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 34321.63, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 54460.77, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 74497.84, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 86602.68, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 95416.65, "invoice_count": 2, "is_peak": true}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 83286.35, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 53911.31, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 43934.1, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 35871.67, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 28660.96, "invoice_count": 2, "is_peak": false}], "M008": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 14138.79, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 16979.87, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 18243.36, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 26399.27, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 34315.74, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 37184.44, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 51610.95, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 68494.61, "invoice_count": 2, "is_peak": true}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 64859.43, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 63813.32, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 58309.96, "invoice_count": 2, "is_peak": false}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 45471.44, "invoice_count": 2, "is_peak": false}]}, "due_calendar": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 18747.22, "installment_count": 8, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 31363.18, "installment_count": 14, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 40055.78, "installment_count": 17, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 56935.5, "installment_count": 16, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 77401.47, "installment_count": 16, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 162778.05, "installment_count": 16, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 565277.24, "installment_count": 17, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 737039.09, "installment_count": 15, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 1619883.55, "installment_count": 16, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 1894275.28, "installment_count": 16, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 1515897.15, "installment_count": 16, "is_upcoming": true}], "customer_due_calendar": {"M001": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 4853.12, "installment_count": 1, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 10142.62, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 11487.45, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 17464.51, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 23718.66, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 81542.75, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 396361.79, "installment_count": 3, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 378327.3, "installment_count": 1, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 822463.1, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 782871.31, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 494571.85, "installment_count": 2, "is_upcoming": true}], "M002": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 2987.24, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 3822.62, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 3937.29, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 4759.06, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 4028.18, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 3074.06, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 7462.04, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 29182.9, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 141240.39, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 284911.25, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 279263.57, "installment_count": 2, "is_upcoming": true}], "M003": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 4399.82, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 5254.2, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 5574.46, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 7737.41, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 18609.95, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 38567.2, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 102126.83, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 219112.54, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 289941.03, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 316737.28, "installment_count": 2, "is_upcoming": true}], "M004": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 9714.21, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 10142.33, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 13606.39, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 22702.08, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 34011.83, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 38519.83, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 64877.21, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 114545.02, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 168610.27, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 223052.97, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 142445.87, "installment_count": 2, "is_upcoming": true}], "M005": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 398.45, "installment_count": 1, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 700.21, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 1133.62, "installment_count": 3, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 1095.89, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 1274.5, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 1280.24, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 6149.09, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 23090.51, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 106220.24, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 99819.51, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 80170.52, "installment_count": 2, "is_upcoming": true}], "M006": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 794.2, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 849.34, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 622.79, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 633.51, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 625.12, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 516.18, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 1324.47, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 5998.95, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 36412.31, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 78543.06, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 82600.0, "installment_count": 2, "is_upcoming": true}], "M007": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 1306.24, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 1638.72, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 1853.37, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 2940.89, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 10422.73, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 28387.57, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 51785.18, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 72897.43, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 59518.09, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 48503.25, "installment_count": 2, "is_upcoming": true}], "M008": [{"year": 2026, "month": 1, "label": "Oca", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 2, "label": "Şub", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 3, "label": "Mar", "expected_amount": 0.0, "installment_count": 0, "is_upcoming": false}, {"year": 2026, "month": 4, "label": "Nis", "expected_amount": 2375.32, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 5, "label": "May", "expected_amount": 2852.62, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 6, "label": "Haz", "expected_amount": 3064.88, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 7, "label": "Tem", "expected_amount": 8812.31, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 8, "label": "Ağu", "expected_amount": 22147.87, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 9, "label": "Eyl", "expected_amount": 31982.4, "installment_count": 2, "is_upcoming": false}, {"year": 2026, "month": 10, "label": "Eki", "expected_amount": 52927.27, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 11, "label": "Kas", "expected_amount": 75618.06, "installment_count": 2, "is_upcoming": true}, {"year": 2026, "month": 12, "label": "Ara", "expected_amount": 71604.81, "installment_count": 2, "is_upcoming": true}]}, "receivable_aging": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 6129349.19, "item_count": 66, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 1204671.57, "item_count": 16, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 585718.13, "item_count": 16, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 256578.8, "item_count": 16, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 256624.01, "item_count": 78, "is_overdue": true}], "customer_aging": {"M001": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 2172801.95, "item_count": 8, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 725025.58, "item_count": 2, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 338108.73, "item_count": 2, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 128066.89, "item_count": 2, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 79395.28, "item_count": 10, "is_overdue": true}], "M002": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 896031.25, "item_count": 7, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 45041.04, "item_count": 2, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 12672.31, "item_count": 2, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 3115.76, "item_count": 2, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 21188.59, "item_count": 11, "is_overdue": true}], "M003": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 1314473.25, "item_count": 9, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 151713.69, "item_count": 2, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 68444.45, "item_count": 2, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 29613.72, "item_count": 2, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 26937.1, "item_count": 9, "is_overdue": true}], "M004": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 526440.77, "item_count": 7, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 146930.22, "item_count": 2, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 90674.59, "item_count": 2, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 57666.06, "item_count": 2, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 100043.73, "item_count": 11, "is_overdue": true}], "M005": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 367400.22, "item_count": 8, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 23090.51, "item_count": 2, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 6149.09, "item_count": 2, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 1280.24, "item_count": 2, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 4602.67, "item_count": 10, "is_overdue": true}], "M006": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 271506.78, "item_count": 7, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 10759.96, "item_count": 2, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 2506.38, "item_count": 2, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 551.83, "item_count": 2, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 3801.46, "item_count": 11, "is_overdue": true}], "M007": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 222528.37, "item_count": 9, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 59216.96, "item_count": 2, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 39309.21, "item_count": 2, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 19538.86, "item_count": 2, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 9904.09, "item_count": 9, "is_overdue": true}], "M008": [{"key": "not_due", "label": "Vadesi gelmemiş", "open_amount": 358166.6, "item_count": 11, "is_overdue": false}, {"key": "1_30", "label": "1–30 gün", "open_amount": 42893.61, "item_count": 2, "is_overdue": true}, {"key": "31_60", "label": "31–60 gün", "open_amount": 27853.37, "item_count": 2, "is_overdue": true}, {"key": "61_90", "label": "61–90 gün", "open_amount": 16745.44, "item_count": 2, "is_overdue": true}, {"key": "90_plus", "label": "90+ gün", "open_amount": 10751.09, "item_count": 7, "is_overdue": true}]}, "customer_table": [{"code": "M001", "name": "Müşteri A", "net_revenue": 5833579.05, "share_pct": 37.7, "invoice_count": 24, "open_receivable": 3443398.43, "overdue_receivable": 1270596.48, "status": "İzlenmeli"}, {"code": "M002", "name": "Müşteri B", "net_revenue": 2963238.28, "share_pct": 19.15, "invoice_count": 24, "open_receivable": 978048.95, "overdue_receivable": 82017.7, "status": "İyi"}, {"code": "M003", "name": "Müşteri C", "net_revenue": 2197072.34, "share_pct": 14.2, "invoice_count": 24, "open_receivable": 1591182.21, "overdue_receivable": 276708.96, "status": "İyi"}, {"code": "M004", "name": "Müşteri D", "net_revenue": 1448437.63, "share_pct": 9.36, "invoice_count": 24, "open_receivable": 921755.37, "overdue_receivable": 395314.6, "status": "İzlenmeli"}, {"code": "M005", "name": "Müşteri E", "net_revenue": 1129166.57, "share_pct": 7.3, "invoice_count": 24, "open_receivable": 402522.73, "overdue_receivable": 35122.51, "status": "İyi"}, {"code": "M006", "name": "Müşteri F", "net_revenue": 754960.18, "share_pct": 4.88, "invoice_count": 24, "open_receivable": 289126.41, "overdue_receivable": 17619.63, "status": "İyi"}, {"code": "M007", "name": "Müşteri G", "net_revenue": 645500.12, "share_pct": 4.17, "invoice_count": 24, "open_receivable": 350497.49, "overdue_receivable": 127969.12, "status": "İzlenmeli"}, {"code": "M008", "name": "Müşteri H", "net_revenue": 499821.18, "share_pct": 3.23, "invoice_count": 24, "open_receivable": 456410.11, "overdue_receivable": 98243.51, "status": "İyi"}], "profitability": {"net_revenue": 15471775.35, "net_expense": 10125333.76, "net_profit": 5346441.59, "profit_margin_pct": 34.6, "purchase_invoice_count": 48, "vendor_count": 4, "paid_to_vendors": 8239839.74}, "monthly_profitability": [{"year": 2026, "month": 1, "label": "Oca", "net_revenue": 685066.53, "net_expense": 595476.24, "net_profit": 89590.29, "profit_margin_pct": 13.1, "expense_categories": [["Dış hizmetler", 85959.12], ["Ham madde", 376235.67], ["Lojistik", 133281.45]], "purchase_vat": 119095.25, "revenue_categories": [["Hizmet geliri", 139300.87], ["Sınıflandırılmamış", 166015.67], ["Ürün satışı", 379749.99]], "sales_vat": 137013.32}, {"year": 2026, "month": 2, "label": "Şub", "net_revenue": 827889.55, "net_expense": 681967.96, "net_profit": 145921.59, "profit_margin_pct": 17.6, "expense_categories": [["Dış hizmetler", 95944.43], ["Ham madde", 437047.99], ["Lojistik", 148975.54]], "purchase_vat": 136393.6, "revenue_categories": [["Hizmet geliri", 157670.97], ["Sınıflandırılmamış", 173770.62], ["Ürün satışı", 496447.96]], "sales_vat": 165577.93}, {"year": 2026, "month": 3, "label": "Mar", "net_revenue": 878192.65, "net_expense": 643648.54, "net_profit": 234544.11, "profit_margin_pct": 26.7, "expense_categories": [["Dış hizmetler", 91379.48], ["Ham madde", 410679.75], ["Lojistik", 141589.31]], "purchase_vat": 128729.71, "revenue_categories": [["Hizmet geliri", 184221.17], ["Sınıflandırılmamış", 173318.24], ["Ürün satışı", 520653.24]], "sales_vat": 175638.54}, {"year": 2026, "month": 4, "label": "Nis", "net_revenue": 1251269.9, "net_expense": 826380.94, "net_profit": 424888.96, "profit_margin_pct": 34.0, "expense_categories": [["Dış hizmetler", 128418.97], ["Ham madde", 514070.19], ["Lojistik", 183891.78]], "purchase_vat": 165276.19, "revenue_categories": [["Hizmet geliri", 278416.73], ["Sınıflandırılmamış", 224976.71], ["Ürün satışı", 747876.46]], "sales_vat": 250253.99}, {"year": 2026, "month": 5, "label": "May", "net_revenue": 1377489.99, "net_expense": 893008.68, "net_profit": 484481.31, "profit_margin_pct": 35.2, "expense_categories": [["Dış hizmetler", 131221.07], ["Ham madde", 572525.92], ["Lojistik", 189261.69]], "purchase_vat": 178601.73, "revenue_categories": [["Hizmet geliri", 336987.01], ["Sınıflandırılmamış", 267115.09], ["Ürün satışı", 773387.89]], "sales_vat": 275498.0}, {"year": 2026, "month": 6, "label": "Haz", "net_revenue": 1249385.63, "net_expense": 873232.81, "net_profit": 376152.82, "profit_margin_pct": 30.1, "expense_categories": [["Dış hizmetler", 132510.84], ["Ham madde", 554556.42], ["Lojistik", 186165.55]], "purchase_vat": 174646.56, "revenue_categories": [["Hizmet geliri", 228799.82], ["Sınıflandırılmamış", 273489.31], ["Ürün satışı", 747096.5]], "sales_vat": 249877.13}, {"year": 2026, "month": 7, "label": "Tem", "net_revenue": 1602214.27, "net_expense": 1049110.74, "net_profit": 553103.53, "profit_margin_pct": 34.5, "expense_categories": [["Dış hizmetler", 150843.45], ["Ham madde", 665574.9], ["Lojistik", 232692.39]], "purchase_vat": 209822.15, "revenue_categories": [["Hizmet geliri", 288762.28], ["Sınıflandırılmamış", 322236.4], ["Ürün satışı", 991215.59]], "sales_vat": 320442.85}, {"year": 2026, "month": 8, "label": "Ağu", "net_revenue": 2029115.38, "net_expense": 1202157.45, "net_profit": 826957.93, "profit_margin_pct": 40.8, "expense_categories": [["Dış hizmetler", 176482.13], ["Ham madde", 772461.92], ["Lojistik", 253213.4]], "purchase_vat": 240431.49, "revenue_categories": [["Hizmet geliri", 385956.55], ["Sınıflandırılmamış", 347165.54], ["Ürün satışı", 1295993.29]], "sales_vat": 405823.07}, {"year": 2026, "month": 9, "label": "Eyl", "net_revenue": 1749774.26, "net_expense": 993630.33, "net_profit": 756143.93, "profit_margin_pct": 43.2, "expense_categories": [["Dış hizmetler", 142989.65], ["Ham madde", 619441.74], ["Lojistik", 231198.94]], "purchase_vat": 198726.07, "revenue_categories": [["Hizmet geliri", 427201.67], ["Sınıflandırılmamış", 294598.3], ["Ürün satışı", 1027974.29]], "sales_vat": 349954.86}, {"year": 2026, "month": 10, "label": "Eki", "net_revenue": 1612045.9, "net_expense": 896370.16, "net_profit": 715675.74, "profit_margin_pct": 44.4, "expense_categories": [["Dış hizmetler", 137998.02], ["Ham madde", 555261.32], ["Lojistik", 203110.82]], "purchase_vat": 179274.03, "revenue_categories": [["Hizmet geliri", 488940.44], ["Sınıflandırılmamış", 289010.19], ["Ürün satışı", 834095.27]], "sales_vat": 322409.19}, {"year": 2026, "month": 11, "label": "Kas", "net_revenue": 1256778.26, "net_expense": 794732.71, "net_profit": 462045.55, "profit_margin_pct": 36.8, "expense_categories": [["Dış hizmetler", 114049.25], ["Ham madde", 511968.69], ["Lojistik", 168714.77]], "purchase_vat": 158946.53, "revenue_categories": [["Hizmet geliri", 418826.5], ["Sınıflandırılmamış", 259598.82], ["Ürün satışı", 578352.94]], "sales_vat": 251355.65}, {"year": 2026, "month": 12, "label": "Ara", "net_revenue": 952553.03, "net_expense": 675617.2, "net_profit": 276935.83, "profit_margin_pct": 29.1, "expense_categories": [["Dış hizmetler", 103300.42], ["Ham madde", 423650.97], ["Lojistik", 148665.81]], "purchase_vat": 135123.43, "revenue_categories": [["Hizmet geliri", 310425.96], ["Sınıflandırılmamış", 238153.16], ["Ürün satışı", 403973.91]], "sales_vat": 190510.6}], "vendor_table": [{"code": "T001", "name": "Tedarikçi A", "net_expense": 3574267.38, "share_pct": 35.3, "invoice_count": 12, "paid_amount": 2853671.58, "open_payable": 1435449.28, "overdue_payable": 240903.25, "status": "İyi"}, {"code": "T002", "name": "Tedarikçi B", "net_expense": 2839208.1, "share_pct": 28.04, "invoice_count": 12, "paid_amount": 2540468.23, "open_payable": 866581.48, "overdue_payable": 180899.72, "status": "İyi"}, {"code": "T003", "name": "Tedarikçi C", "net_expense": 2220761.45, "share_pct": 21.93, "invoice_count": 12, "paid_amount": 1514535.35, "open_payable": 1150378.39, "overdue_payable": 125376.59, "status": "İyi"}, {"code": "T004", "name": "Tedarikçi D", "net_expense": 1491096.83, "share_pct": 14.73, "invoice_count": 12, "paid_amount": 1331164.58, "open_payable": 458151.61, "overdue_payable": 95696.98, "status": "İyi"}], "account_statements": [{"code": "M001", "name": "Müşteri A", "kind": "customer", "total": 2529232.61, "collateral_status": "over_limit", "collateral_limit": 2000000.0, "items": [{"document": "LG-001-01-1", "due": "2026-02-19", "amount": 4853.12}, {"document": "LG-001-01-2", "due": "2026-03-03", "amount": 3814.39}, {"document": "LG-001-01-23", "due": "2026-03-22", "amount": 6328.23}, {"document": "LG-001-01-24", "due": "2026-04-03", "amount": 5082.22}, {"document": "LG-001-01-45", "due": "2026-04-19", "amount": 6405.23}, {"document": "LG-001-01-46", "due": "2026-05-01", "amount": 5696.07}, {"document": "LG-001-01-67", "due": "2026-05-20", "amount": 11768.44}, {"document": "LG-001-01-68", "due": "2026-06-01", "amount": 9406.03}, {"document": "LG-001-01-89", "due": "2026-06-19", "amount": 14312.63}, {"document": "LG-001-01-90", "due": "2026-07-01", "amount": 11728.92}, {"document": "LG-001-01-111", "due": "2026-07-20", "amount": 69813.83}, {"document": "LG-001-01-112", "due": "2026-08-01", "amount": 58253.06}, {"document": "LG-001-01-133", "due": "2026-08-19", "amount": 182210.6}, {"document": "LG-001-01-134", "due": "2026-08-31", "amount": 155898.13}, {"document": "LG-001-01-155", "due": "2026-09-19", "amount": 378327.3}, {"document": "LG-001-01-156", "due": "2026-10-01", "amount": 346698.28}, {"document": "LG-001-01-177", "due": "2026-10-20", "amount": 475764.82}, {"document": "LG-001-01-178", "due": "2026-11-01", "amount": 431924.03}, {"document": "LG-001-01-199", "due": "2026-11-19", "amount": 350947.28}]}, {"code": "M002", "name": "Müşteri B", "kind": "customer", "total": 355110.53, "collateral_status": "at_limit", "collateral_limit": 355110.53, "items": [{"document": "LG-001-01-3", "due": "2026-02-05", "amount": 1611.4}, {"document": "LG-001-01-4", "due": "2026-02-17", "amount": 1375.84}, {"document": "LG-001-01-25", "due": "2026-03-08", "amount": 2093.67}, {"document": "LG-001-01-26", "due": "2026-03-20", "amount": 1728.95}, {"document": "LG-001-01-47", "due": "2026-04-05", "amount": 2174.0}, {"document": "LG-001-01-48", "due": "2026-04-17", "amount": 1763.29}, {"document": "LG-001-01-69", "due": "2026-05-06", "amount": 2618.94}, {"document": "LG-001-01-70", "due": "2026-05-18", "amount": 2140.12}, {"document": "LG-001-01-91", "due": "2026-06-05", "amount": 2162.16}, {"document": "LG-001-01-92", "due": "2026-06-17", "amount": 1866.02}, {"document": "LG-001-01-113", "due": "2026-07-06", "amount": 1654.2}, {"document": "LG-001-01-114", "due": "2026-07-18", "amount": 1419.86}, {"document": "LG-001-01-135", "due": "2026-08-05", "amount": 1695.9}, {"document": "LG-001-01-136", "due": "2026-08-17", "amount": 5766.14}, {"document": "LG-001-01-157", "due": "2026-09-05", "amount": 6906.17}, {"document": "LG-001-01-158", "due": "2026-09-17", "amount": 22276.73}, {"document": "LG-001-01-179", "due": "2026-10-06", "amount": 22764.31}, {"document": "LG-001-01-180", "due": "2026-10-18", "amount": 118476.08}, {"document": "LG-001-01-201", "due": "2026-11-05", "amount": 154616.75}]}, {"code": "M003", "name": "Müşteri C", "kind": "customer", "total": 863493.78, "collateral_status": "under_limit", "collateral_limit": 1000000.0, "items": [{"document": "LG-001-01-5", "due": "2026-03-08", "amount": 2408.21}, {"document": "LG-001-01-6", "due": "2026-03-20", "amount": 1991.61}, {"document": "LG-001-01-27", "due": "2026-04-08", "amount": 2792.7}, {"document": "LG-001-01-28", "due": "2026-04-20", "amount": 2461.5}, {"document": "LG-001-01-49", "due": "2026-05-06", "amount": 3094.72}, {"document": "LG-001-01-50", "due": "2026-05-18", "amount": 2479.74}, {"document": "LG-001-01-71", "due": "2026-06-06", "amount": 4206.04}, {"document": "LG-001-01-72", "due": "2026-06-18", "amount": 3531.37}, {"document": "LG-001-01-93", "due": "2026-07-06", "amount": 3971.21}, {"document": "LG-001-01-94", "due": "2026-07-18", "amount": 14638.74}, {"document": "LG-001-01-115", "due": "2026-08-06", "amount": 14974.98}, {"document": "LG-001-01-116", "due": "2026-08-18", "amount": 23592.22}, {"document": "LG-001-01-137", "due": "2026-09-05", "amount": 44852.23}, {"document": "LG-001-01-138", "due": "2026-09-17", "amount": 57274.6}, {"document": "LG-001-01-159", "due": "2026-10-06", "amount": 94439.09}, {"document": "LG-001-01-160", "due": "2026-10-18", "amount": 124673.45}, {"document": "LG-001-01-181", "due": "2026-11-06", "amount": 158417.48}, {"document": "LG-001-01-182", "due": "2026-11-18", "amount": 131523.55}, {"document": "LG-001-01-203", "due": "2026-12-06", "amount": 172170.34}]}, {"code": "M004", "name": "Müşteri D", "kind": "customer", "total": 598257.16, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-7", "due": "2026-02-07", "amount": 5297.07}, {"document": "LG-001-01-8", "due": "2026-02-19", "amount": 4417.14}, {"document": "LG-001-01-29", "due": "2026-03-10", "amount": 5500.67}, {"document": "LG-001-01-30", "due": "2026-03-22", "amount": 4641.66}, {"document": "LG-001-01-51", "due": "2026-04-07", "amount": 7102.06}, {"document": "LG-001-01-52", "due": "2026-04-19", "amount": 6504.33}, {"document": "LG-001-01-73", "due": "2026-05-08", "amount": 11708.61}, {"document": "LG-001-01-74", "due": "2026-05-20", "amount": 10993.47}, {"document": "LG-001-01-95", "due": "2026-06-07", "amount": 18751.47}, {"document": "LG-001-01-96", "due": "2026-06-19", "amount": 15260.36}, {"document": "LG-001-01-117", "due": "2026-07-08", "amount": 9866.89}, {"document": "LG-001-01-118", "due": "2026-07-20", "amount": 28652.94}, {"document": "LG-001-01-139", "due": "2026-08-07", "amount": 29013.12}, {"document": "LG-001-01-140", "due": "2026-08-19", "amount": 35864.09}, {"document": "LG-001-01-161", "due": "2026-09-07", "amount": 54810.5}, {"document": "LG-001-01-162", "due": "2026-09-19", "amount": 59734.52}, {"document": "LG-001-01-183", "due": "2026-10-08", "amount": 87195.7}, {"document": "LG-001-01-184", "due": "2026-10-20", "amount": 81414.57}, {"document": "LG-001-01-205", "due": "2026-11-07", "amount": 121527.99}]}, {"code": "M005", "name": "Müşteri E", "kind": "customer", "total": 195524.82, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-9", "due": "2026-02-18", "amount": 398.45}, {"document": "LG-001-01-10", "due": "2026-03-02", "amount": 339.6}, {"document": "LG-001-01-31", "due": "2026-03-21", "amount": 360.61}, {"document": "LG-001-01-32", "due": "2026-04-02", "amount": 307.37}, {"document": "LG-001-01-53", "due": "2026-04-18", "amount": 443.43}, {"document": "LG-001-01-54", "due": "2026-04-30", "amount": 382.82}, {"document": "LG-001-01-75", "due": "2026-05-19", "amount": 600.64}, {"document": "LG-001-01-76", "due": "2026-05-31", "amount": 495.25}, {"document": "LG-001-01-97", "due": "2026-06-18", "amount": 714.42}, {"document": "LG-001-01-98", "due": "2026-06-30", "amount": 560.08}, {"document": "LG-001-01-119", "due": "2026-07-19", "amount": 696.41}, {"document": "LG-001-01-120", "due": "2026-07-31", "amount": 583.83}, {"document": "LG-001-01-141", "due": "2026-08-18", "amount": 3426.12}, {"document": "LG-001-01-142", "due": "2026-08-30", "amount": 2722.97}, {"document": "LG-001-01-163", "due": "2026-09-18", "amount": 12840.13}, {"document": "LG-001-01-164", "due": "2026-09-30", "amount": 10250.38}, {"document": "LG-001-01-185", "due": "2026-10-19", "amount": 56949.75}, {"document": "LG-001-01-186", "due": "2026-10-31", "amount": 49270.49}, {"document": "LG-001-01-207", "due": "2026-11-18", "amount": 54182.07}]}, {"code": "M006", "name": "Müşteri F", "kind": "customer", "total": 88521.64, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-11", "due": "2026-02-04", "amount": 417.68}, {"document": "LG-001-01-12", "due": "2026-02-16", "amount": 376.52}, {"document": "LG-001-01-33", "due": "2026-03-07", "amount": 459.63}, {"document": "LG-001-01-34", "due": "2026-03-19", "amount": 389.71}, {"document": "LG-001-01-55", "due": "2026-04-04", "amount": 345.05}, {"document": "LG-001-01-56", "due": "2026-04-16", "amount": 277.74}, {"document": "LG-001-01-77", "due": "2026-05-05", "amount": 330.45}, {"document": "LG-001-01-78", "due": "2026-05-17", "amount": 303.06}, {"document": "LG-001-01-99", "due": "2026-06-04", "amount": 333.18}, {"document": "LG-001-01-100", "due": "2026-06-16", "amount": 291.94}, {"document": "LG-001-01-121", "due": "2026-07-05", "amount": 276.5}, {"document": "LG-001-01-122", "due": "2026-07-17", "amount": 239.68}, {"document": "LG-001-01-143", "due": "2026-08-04", "amount": 312.15}, {"document": "LG-001-01-144", "due": "2026-08-16", "amount": 1012.32}, {"document": "LG-001-01-165", "due": "2026-09-04", "amount": 1494.06}, {"document": "LG-001-01-166", "due": "2026-09-16", "amount": 4504.89}, {"document": "LG-001-01-187", "due": "2026-10-05", "amount": 6255.07}, {"document": "LG-001-01-188", "due": "2026-10-17", "amount": 30157.24}, {"document": "LG-001-01-209", "due": "2026-11-04", "amount": 40744.77}]}, {"code": "M007", "name": "Müşteri G", "kind": "customer", "total": 256809.92, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-13", "due": "2026-03-07", "amount": 725.7}, {"document": "LG-001-01-14", "due": "2026-03-19", "amount": 580.54}, {"document": "LG-001-01-35", "due": "2026-04-07", "amount": 890.91}, {"document": "LG-001-01-36", "due": "2026-04-19", "amount": 747.81}, {"document": "LG-001-01-57", "due": "2026-05-05", "amount": 968.74}, {"document": "LG-001-01-58", "due": "2026-05-17", "amount": 884.63}, {"document": "LG-001-01-79", "due": "2026-06-05", "amount": 1561.99}, {"document": "LG-001-01-80", "due": "2026-06-17", "amount": 1378.9}, {"document": "LG-001-01-101", "due": "2026-07-05", "amount": 2164.87}, {"document": "LG-001-01-102", "due": "2026-07-17", "amount": 8257.86}, {"document": "LG-001-01-123", "due": "2026-08-05", "amount": 11281.0}, {"document": "LG-001-01-124", "due": "2026-08-17", "amount": 17106.57}, {"document": "LG-001-01-145", "due": "2026-09-04", "amount": 22202.64}, {"document": "LG-001-01-146", "due": "2026-09-16", "amount": 29582.54}, {"document": "LG-001-01-167", "due": "2026-10-05", "amount": 29634.42}, {"document": "LG-001-01-168", "due": "2026-10-17", "amount": 43263.01}, {"document": "LG-001-01-189", "due": "2026-11-05", "amount": 30917.83}, {"document": "LG-001-01-190", "due": "2026-11-17", "amount": 28600.26}, {"document": "LG-001-01-211", "due": "2026-12-05", "amount": 26059.7}]}, {"code": "M008", "name": "Müşteri H", "kind": "customer", "total": 308672.54, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-15", "due": "2026-04-07", "amount": 1316.13}, {"document": "LG-001-01-16", "due": "2026-04-19", "amount": 1059.19}, {"document": "LG-001-01-37", "due": "2026-05-08", "amount": 1509.97}, {"document": "LG-001-01-38", "due": "2026-05-20", "amount": 1342.65}, {"document": "LG-001-01-59", "due": "2026-06-05", "amount": 1591.91}, {"document": "LG-001-01-60", "due": "2026-06-17", "amount": 1472.97}, {"document": "LG-001-01-81", "due": "2026-07-06", "amount": 2458.27}, {"document": "LG-001-01-82", "due": "2026-07-18", "amount": 6354.04}, {"document": "LG-001-01-103", "due": "2026-08-05", "amount": 10391.4}, {"document": "LG-001-01-104", "due": "2026-08-17", "amount": 11756.47}, {"document": "LG-001-01-125", "due": "2026-09-05", "amount": 16096.9}, {"document": "LG-001-01-126", "due": "2026-09-17", "amount": 15885.5}, {"document": "LG-001-01-147", "due": "2026-10-05", "amount": 27008.11}, {"document": "LG-001-01-148", "due": "2026-10-17", "amount": 25919.16}, {"document": "LG-001-01-169", "due": "2026-11-05", "amount": 41438.9}, {"document": "LG-001-01-170", "due": "2026-11-17", "amount": 34179.16}, {"document": "LG-001-01-191", "due": "2026-12-06", "amount": 39075.33}, {"document": "LG-001-01-192", "due": "2026-12-18", "amount": 32529.48}, {"document": "LG-001-01-213", "due": "2027-01-05", "amount": 37287.0}]}, {"code": "T001", "name": "Tedarikçi A", "kind": "vendor", "total": 910089.79, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-19", "due": "2026-02-24", "amount": 10466.32}, {"document": "LG-001-01-41", "due": "2026-03-27", "amount": 11735.28}, {"document": "LG-001-01-63", "due": "2026-04-24", "amount": 10827.09}, {"document": "LG-001-01-85", "due": "2026-05-25", "amount": 13336.37}, {"document": "LG-001-01-107", "due": "2026-06-24", "amount": 15239.7}, {"document": "LG-001-01-129", "due": "2026-07-25", "amount": 14976.75}, {"document": "LG-001-01-151", "due": "2026-08-24", "amount": 17843.98}, {"document": "LG-001-01-173", "due": "2026-09-24", "amount": 146477.76}, {"document": "LG-001-01-195", "due": "2026-10-25", "amount": 359529.19}, {"document": "LG-001-01-217", "due": "2026-11-24", "amount": 309657.35}]}, {"code": "T002", "name": "Tedarikçi B", "kind": "vendor", "total": 437608.92, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-20", "due": "2026-02-13", "amount": 7592.99}, {"document": "LG-001-01-42", "due": "2026-03-16", "amount": 9243.02}, {"document": "LG-001-01-64", "due": "2026-04-13", "amount": 8885.54}, {"document": "LG-001-01-86", "due": "2026-05-14", "amount": 11339.0}, {"document": "LG-001-01-108", "due": "2026-06-13", "amount": 12241.54}, {"document": "LG-001-01-130", "due": "2026-07-14", "amount": 11641.96}, {"document": "LG-001-01-152", "due": "2026-08-13", "amount": 14103.61}, {"document": "LG-001-01-174", "due": "2026-09-13", "amount": 16152.78}, {"document": "LG-001-01-196", "due": "2026-10-14", "amount": 89699.28}, {"document": "LG-001-01-218", "due": "2026-11-13", "amount": 256709.2}]}, {"code": "T003", "name": "Tedarikçi C", "kind": "vendor", "total": 619477.18, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-21", "due": "2026-03-19", "amount": 6397.51}, {"document": "LG-001-01-43", "due": "2026-04-19", "amount": 7150.83}, {"document": "LG-001-01-65", "due": "2026-05-17", "amount": 6796.29}, {"document": "LG-001-01-87", "due": "2026-06-17", "amount": 8826.81}, {"document": "LG-001-01-109", "due": "2026-07-17", "amount": 9084.56}, {"document": "LG-001-01-131", "due": "2026-08-17", "amount": 8935.95}, {"document": "LG-001-01-153", "due": "2026-09-16", "amount": 78184.64}, {"document": "LG-001-01-175", "due": "2026-10-17", "amount": 258277.67}, {"document": "LG-001-01-197", "due": "2026-11-17", "amount": 235822.92}]}, {"code": "T004", "name": "Tedarikçi D", "kind": "vendor", "total": 236454.96, "collateral_status": "undefined", "collateral_limit": null, "items": [{"document": "LG-001-01-22", "due": "2026-02-05", "amount": 4126.04}, {"document": "LG-001-01-44", "due": "2026-03-08", "amount": 4605.33}, {"document": "LG-001-01-66", "due": "2026-04-05", "amount": 4386.22}, {"document": "LG-001-01-88", "due": "2026-05-06", "amount": 6164.11}, {"document": "LG-001-01-110", "due": "2026-06-05", "amount": 6298.61}, {"document": "LG-001-01-132", "due": "2026-07-06", "amount": 6360.52}, {"document": "LG-001-01-154", "due": "2026-08-05", "amount": 7240.49}, {"document": "LG-001-01-176", "due": "2026-09-05", "amount": 8471.14}, {"document": "LG-001-01-198", "due": "2026-10-06", "amount": 48044.52}, {"document": "LG-001-01-220", "due": "2026-11-05", "amount": 140757.98}]}]};
+const CUR = SNAP.currency;
+const DONUT_COLORS = ["#0078d4", "#e06d1b", "#0f8a65", "#94a3b8"];
+const FULL_MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+const state = {
+  customer: "ALL",
+  monthIdx: null,
+  agingKey: null,
+};
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtNum = (v) => Math.round(v).toLocaleString("tr-TR");
+const fmtMoney = (v) => `${fmtNum(v)} ${CUR}`;
+const fmtExactMoney = (v) => `${v.toLocaleString("tr-TR", {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${CUR}`;
+const taxRate = document.getElementById("tax-rate");
+taxRate.addEventListener("input", () => {
+  document.getElementById("tax-estimate").textContent = taxRate.validity.badInput || !taxRate.validity.valid
+    ? "0 ile 100 arasında oran girin"
+    : taxRate.value === "" ? "Oran girin"
+    : fmtExactMoney(Math.max(0, SNAP.profitability.net_profit) * (taxRate.valueAsNumber / 100));
+});
+const fmtPct = (v) => `%${v.toFixed(1).replace(".", ",")}`;
+const fmtCompact = (v) => {
+  const a = Math.abs(v), s = v < 0 ? "-" : "";
+  if (a >= 1e6) return `${s}${(a / 1e6).toFixed(2).replace(".", ",")} Mn ${CUR}`;
+  if (a >= 1e3) return `${s}${Math.round(a / 1e3)} B ${CUR}`;
+  return `${s}${Math.round(a)} ${CUR}`;
+};
+const fmtAxis = (v) => v <= 0 ? "0" : (v >= 1e6 ? `${(v/1e6).toFixed(1).replace(".",",")}M` : (v >= 1e3 ? `${Math.round(v/1e3)}B` : `${Math.round(v)}`));
+const statusCls = (s) => (s === "Güçlü" || s === "İyi" || s === "Dengeli" || s === "Sağlıklı") ? "good" : (s === "İzlenmeli" || s === "Dikkat" ? "warn" : "risk");
+
+const tipEl = document.getElementById("chart-tip");
+function showTip(evt, title, line1, line2) {
+  tipEl.innerHTML = `<strong>${esc(title)}</strong><span>${esc(line1)}</span>${line2 ? `<span>${esc(line2)}</span>` : ""}`;
+  tipEl.classList.add("visible");
+  tipEl.setAttribute("aria-hidden", "false");
+  moveTip(evt);
+}
+function moveTip(evt) {
+  if (!evt || evt.clientX == null) return;
+  const x = Math.min(window.innerWidth - 255, evt.clientX + 14);
+  const y = Math.max(10, evt.clientY - 62);
+  tipEl.style.left = `${Math.max(10, x)}px`;
+  tipEl.style.top = `${y}px`;
+}
+function hideTip() {
+  tipEl.classList.remove("visible");
+  tipEl.setAttribute("aria-hidden", "true");
+}
+
+function getCustomer(code) {
+  return SNAP.customer_table.find((r) => r.code === code) || null;
+}
+
+function getActiveSeries() {
+  return {
+    rev: state.customer === "ALL" ? SNAP.monthly_revenue : (SNAP.customer_monthly_revenue[state.customer] || SNAP.monthly_revenue),
+    due: state.customer === "ALL" ? SNAP.due_calendar : (SNAP.customer_due_calendar[state.customer] || SNAP.due_calendar),
+    aging: state.customer === "ALL" ? SNAP.receivable_aging : (SNAP.customer_aging[state.customer] || SNAP.receivable_aging),
+  };
+}
+
+function getMonthCustomerBreakdown(monthIdx) {
+  const rows = SNAP.customer_table.map((r) => {
+    const series = SNAP.customer_monthly_revenue[r.code] || [];
+    const pt = series[monthIdx] || { net_revenue: 0, invoice_count: 0 };
+    return { ...r, m_rev: pt.net_revenue, m_cnt: pt.invoice_count };
+  });
+  const total = rows.reduce((a, r) => a + r.m_rev, 0);
+  return rows
+    .map((r) => ({ ...r, m_share: total > 0 ? (100 * r.m_rev) / total : 0 }))
+    .sort((a, b) => b.m_rev - a.m_rev);
+}
+
+function renderFilterBar() {
+  const bar = document.getElementById("filter-bar");
+  const chips = document.getElementById("filter-chips");
+  const parts = [];
+  const cust = getCustomer(state.customer);
+  if (cust) {
+    parts.push(`<button type="button" class="filter-chip" data-clear="customer">${esc(cust.name)} <span aria-hidden="true">×</span></button>`);
+  }
+  if (state.monthIdx !== null && SNAP.monthly_revenue[state.monthIdx]) {
+    const p = SNAP.monthly_revenue[state.monthIdx];
+    const fullM = FULL_MONTHS[(p.month - 1) % 12] || p.label;
+    parts.push(`<button type="button" class="filter-chip" data-clear="month">${esc(fullM)} ${p.year} <span aria-hidden="true">×</span></button>`);
+  }
+  if (state.agingKey) {
+    const b = SNAP.receivable_aging.find((x) => x.key === state.agingKey);
+    if (b) parts.push(`<button type="button" class="filter-chip" data-clear="aging">Yaşlandırma: ${esc(b.label)} <span aria-hidden="true">×</span></button>`);
+  }
+  if (parts.length === 0) {
+    bar.hidden = true;
+    return;
+  }
+  bar.hidden = false;
+  chips.innerHTML = `<span class="filter-label">Aktif filtre:</span>` + parts.join("");
+  chips.querySelectorAll(".filter-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.clear;
+      if (k === "customer") state.customer = "ALL";
+      if (k === "month") state.monthIdx = null;
+      if (k === "aging") state.agingKey = null;
+      renderAll();
+    });
+  });
+}
+
+function renderKPIs(rev, due, aging) {
+  const cust = getCustomer(state.customer);
+  const grid = document.getElementById("kpi-grid");
+  const brief = document.getElementById("brief-text");
+  const bal = SNAP.balance_comparison;
+
+  if (state.monthIdx !== null && rev[state.monthIdx]) {
+    grid.classList.add("metrics-4");
+    const p = rev[state.monthIdx];
+    const prev = state.monthIdx > 0 ? rev[state.monthIdx - 1] : null;
+    const mom = prev && prev.net_revenue > 0 ? ((p.net_revenue - prev.net_revenue) / prev.net_revenue) * 100 : null;
+    const momTxt = mom === null ? "Yılın ilk ayı" : `Önceki aya göre ${mom >= 0 ? "+" : ""}${mom.toFixed(1).replace(".", ",")}%`;
+    const momCls = mom === null ? "good" : (mom >= 0 ? "good" : "warn");
+    const yearTotal = rev.reduce((a, x) => a + x.net_revenue, 0) || 1;
+    const yearShare = (100 * p.net_revenue) / yearTotal;
+    const dueM = due[state.monthIdx] || { expected_amount: 0, installment_count: 0, is_upcoming: false };
+    const mRows = getMonthCustomerBreakdown(state.monthIdx);
+    const leader = mRows[0];
+    const fullM = FULL_MONTHS[(p.month - 1) % 12] || p.label;
+    const scopeTitle = cust ? `${cust.name} · ${fullM}` : `${fullM} ${p.year}`;
+
+    const card4 = cust
+      ? (() => {
+          const mCompTotal = mRows.reduce((a, x) => a + x.m_rev, 0) || 1;
+          const mShare = (100 * p.net_revenue) / mCompTotal;
+          return `<div class="metric"><div class="metric-top"><span class="metric-label">${esc(cust.name)} ay payı</span><span class="badge badge-${statusCls(cust.status)}">${esc(cust.status)}</span></div><div class="metric-value">${fmtPct(mShare)}</div><small>Şirket ${esc(fullM)} cirosu: ${esc(fmtCompact(mCompTotal))}</small></div>`;
+        })()
+      : `<div class="metric"><div class="metric-top"><span class="metric-label">Ayın lider müşterisi</span><span class="badge badge-good">${leader ? fmtPct(leader.m_share) : "—"}</span></div><div class="metric-value">${leader ? esc(leader.name) : "—"}</div><small>${leader ? `${fmtMoney(leader.m_rev)} (${leader.m_cnt} fatura)` : ""}</small></div>`;
+
+    grid.innerHTML =
+      `<div class="metric"><div class="metric-top"><span class="metric-label">${esc(scopeTitle)} · Net ciro</span><span class="badge badge-${momCls}">${p.invoice_count} fatura</span></div><div class="metric-value">${fmtNum(p.net_revenue)}<span class="metric-cur">${esc(CUR)}</span></div><small>${esc(momTxt)}</small></div>`
+      + `<div class="metric"><div class="metric-top"><span class="metric-label">${esc(fullM)} beklenen tahsilat</span><span class="badge badge-${dueM.is_upcoming ? "good" : "warn"}">${dueM.is_upcoming ? "Yaklaşan" : "Geçmiş vade"}</span></div><div class="metric-value">${fmtNum(dueM.expected_amount)}<span class="metric-cur">${esc(CUR)}</span></div><small>${dueM.installment_count} vade kalemi</small></div>`
+      + `<div class="metric"><div class="metric-top"><span class="metric-label">Yıllık cirodaki payı</span><span class="badge badge-good">${p.is_peak ? "Zirve ay" : "Aylık pay"}</span></div><div class="metric-value">${fmtPct(yearShare)}</div><small>Yıllık toplam: ${esc(fmtCompact(yearTotal))}</small></div>`
+      + card4;
+
+    brief.textContent = cust
+      ? `${cust.name} için ${fullM} ${p.year} net cirosu ${fmtCompact(p.net_revenue)} (${p.invoice_count} fatura). ${momTxt}. Aynı ayda ${fmtCompact(dueM.expected_amount)} tutarında tahsilat vadesi bulunuyor.`
+      : `${fullM} ${p.year} toplam net cirosu ${fmtCompact(p.net_revenue)} (${p.invoice_count} fatura, yıllık cironun ${fmtPct(yearShare)} bölümü). ${momTxt}. Ayın en yüksek cirosu ${leader ? `${leader.name} (${fmtPct(leader.m_share)})` : "—"} tarafında oluştu.`;
+    return;
+  }
+
+  if (cust) {
+    grid.classList.add("metrics-4");
+    const openRec = cust.open_receivable;
+    const ovRec = cust.overdue_receivable;
+    const ovPct = openRec > 0 ? (100 * ovRec) / openRec : 0;
+    const ovCls = ovPct >= 35 ? "risk" : (ovPct >= 18 ? "warn" : "good");
+    const peak = rev.find((p) => p.is_peak);
+    const upSum = due.filter((m) => m.is_upcoming).reduce((a, m) => a + m.expected_amount, 0);
+    const riskScore = Math.max(20, Math.min(96, Math.round(100 - ovPct * 1.15)));
+
+    grid.innerHTML =
+      `<div class="metric"><div class="metric-top"><span class="metric-label">${esc(cust.name)} · Net ciro</span><span class="badge badge-good">${cust.invoice_count} fatura</span></div><div class="metric-value">${fmtNum(cust.net_revenue)}<span class="metric-cur">${esc(CUR)}</span></div><small>${peak ? `Zirve ay: ${peak.label} (${fmtCompact(peak.net_revenue)})` : "Dönem toplamı"}</small></div>`
+      + `<div class="metric"><div class="metric-top"><span class="metric-label">${esc(cust.name)} · Tahsil edilecek alacak</span><span class="badge badge-${ovCls}">${fmtPct(ovPct)} gecikmiş</span></div><div class="metric-value">${fmtNum(openRec)}<span class="metric-cur">${esc(CUR)}</span></div><small>Gecikmiş alacak: ${esc(fmtMoney(ovRec))}</small></div>`
+      + `<div class="metric"><div class="metric-top"><span class="metric-label">Şirket ciro payı</span><span class="badge badge-good">${esc(cust.code)}</span></div><div class="metric-value">${fmtPct(cust.share_pct)}</div><small>Yaklaşan vadeler: ${esc(fmtCompact(upSum))}</small></div>`
+      + `<div class="metric"><div class="metric-top"><span class="metric-label">Tahsilat durumu</span><span class="badge badge-${statusCls(cust.status)}">${esc(cust.status)}</span></div><div class="metric-value">${riskScore}<span class="metric-cur">/ 100</span></div><div class="meter" aria-hidden="true"><span class="fill-${statusCls(cust.status)}" style="width:${riskScore}%"></span></div></div>`;
+
+    brief.textContent = `${cust.name} dönem boyunca ${fmtCompact(cust.net_revenue)} net ciro üretti (toplam cironun ${fmtPct(cust.share_pct)} payı). Zirve ay ${peak ? `${peak.label} (${fmtCompact(peak.net_revenue)})` : "—"}. Tahsil edilecek alacağın ${fmtPct(ovPct)} bölümü (${fmtCompact(ovRec)}) gecikmiş durumda.`;
+    return;
+  }
+
+  grid.classList.remove("metrics-4");
+  const peak = SNAP.monthly_revenue.find((p) => p.is_peak);
+  const ovPct = bal.receivable_total > 0 ? (100 * bal.receivable_overdue) / bal.receivable_total : 0;
+  const ovCls = ovPct >= 35 ? "risk" : (ovPct >= 18 ? "warn" : "good");
+  const top1 = SNAP.customer_table[0];
+  const prof = SNAP.profitability || { net_expense: 0, net_profit: 0, profit_margin_pct: 0, purchase_invoice_count: 0, vendor_count: 0 };
+
+  grid.innerHTML =
+    `<div class="metric"><div class="metric-top"><span class="metric-label">KDV hariç net ciro</span><span class="badge badge-good">${SNAP.sales_invoice_count} fatura</span></div><div class="metric-value">${fmtNum(SNAP.total_net_revenue)}<span class="metric-cur">${esc(CUR)}</span></div><small>${peak ? `Zirve ay: ${peak.label} (${fmtCompact(peak.net_revenue)})` : "Dönem toplamı"}</small></div>`
+    + `<div class="metric"><div class="metric-top"><span class="metric-label">Tedarikçi gideri</span><span class="badge badge-good">${prof.vendor_count} tedarikçi</span></div><div class="metric-value">${fmtNum(prof.net_expense)}<span class="metric-cur">${esc(CUR)}</span></div><small>${prof.purchase_invoice_count} alım faturası (KDV hariç)</small></div>`
+    + `<div class="metric"><div class="metric-top"><span class="metric-label">Net kâr &amp; kârlılık</span><span class="badge badge-${prof.net_profit >= 0 ? "good" : "risk"}">${fmtPct(prof.profit_margin_pct)} marj</span></div><div class="metric-value">${fmtNum(prof.net_profit)}<span class="metric-cur">${esc(CUR)}</span></div><small>Gelir − tedarikçi gideri</small></div>`
+    + `<div class="metric"><div class="metric-top"><span class="metric-label">Tahsil edilecek alacak</span><span class="badge badge-${ovCls}">${fmtPct(ovPct)} gecikmiş</span></div><div class="metric-value">${fmtNum(bal.receivable_total)}<span class="metric-cur">${esc(CUR)}</span></div><small>Gecikmiş alacak: ${esc(fmtMoney(bal.receivable_overdue))}</small></div>`
+    + `<div class="metric"><div class="metric-top"><span class="metric-label">Ödenecek borç</span><span class="badge badge-${statusCls(SNAP.health.payable_status)}">${esc(SNAP.health.payable_status)}</span></div><div class="metric-value">${fmtNum(bal.payable_total)}<span class="metric-cur">${esc(CUR)}</span></div><small>Net pozisyon (Alacak − Borç): ${esc(fmtMoney(bal.net_open_position))}</small></div>`
+    + `<div class="metric"><div class="metric-top"><span class="metric-label">Finansal skor</span><span class="badge badge-${statusCls(SNAP.health.overall_label)}">${esc(SNAP.health.overall_label)}</span></div><div class="metric-value">${SNAP.health.overall_score}<span class="metric-cur">/ 100</span></div><div class="meter" aria-hidden="true"><span class="fill-${statusCls(SNAP.health.overall_label)}" style="width:${SNAP.health.overall_score}%"></span></div></div>`;
+
+  brief.textContent = `Dönem net cirosu ${fmtCompact(SNAP.total_net_revenue)}, tedarikçi giderleri ${fmtCompact(prof.net_expense)} ve net kâr ${fmtCompact(prof.net_profit)} (${fmtPct(prof.profit_margin_pct)} kâr marjı). ${top1 ? `${top1.name} cironun ${fmtPct(top1.share_pct)} payını oluşturuyor. ` : ""}Tahsil edilecek alacakların ${fmtPct(ovPct)} bölümü (${fmtCompact(bal.receivable_overdue)}) gecikmiş durumda.`;
+}
+
+function renderGridBars(items, valueKey, colorFn, titleFn, kind) {
+  const maxRaw = Math.max(0, ...items.map((x) => Math.max(0, x[valueKey])));
+  const maxVal = maxRaw > 0 ? maxRaw * 1.15 : 1;
+  const width = 560, height = 214, left = 46, right = 8, top = 16, bottom = 30;
+  const plotW = width - left - right, plotH = height - top - bottom;
+  const grid = [0, 0.33, 0.66, 1].map((t) => {
+    const y = top + plotH * (1 - t);
+    return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" class="grid-line"/><text x="${left - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" class="y-label">${esc(fmtAxis(maxVal * t))}</text>`;
+  }).join("");
+  const step = plotW / Math.max(1, items.length);
+  const barW = Math.max(14, Math.min(32, step * 0.62));
+  const hasMonth = state.monthIdx !== null;
+  const bars = items.map((item, idx) => {
+    const val = Math.max(0, item[valueKey]);
+    const h = val > 0 ? Math.max(3, (val / maxVal) * plotH) : 2;
+    const x = left + idx * step + (step - barW) / 2;
+    const y = top + plotH - h;
+    const isSel = state.monthIdx === idx;
+    const cls = `bar-item${isSel ? " selected" : (hasMonth ? " dimmed" : "")}`;
+    const fill = isSel ? "#102b46" : colorFn(item);
+    const dot = isSel ? `<circle cx="${(x + barW / 2).toFixed(1)}" cy="${Math.max(6, y - 7).toFixed(1)}" r="3.5" fill="#0078d4"/>` : "";
+    return `<g class="${cls}" data-kind="${kind}" data-index="${idx}" tabindex="0" role="button" aria-pressed="${isSel}" aria-label="${esc(titleFn(item))}">${dot}<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}"/><text x="${(x + barW / 2).toFixed(1)}" y="${height - 9}" text-anchor="middle" class="axis-label">${esc(item.label)}</text></g>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${width} ${height}" class="bar-svg" role="img">${grid}${bars}</svg>`;
+}
+
+function renderMonthDetail(rev, due) {
+  const box = document.getElementById("month-detail");
+  if (state.monthIdx === null || !rev[state.monthIdx]) {
+    box.hidden = true;
+    return;
+  }
+  const idx = state.monthIdx;
+  const p = rev[idx];
+  const fullM = FULL_MONTHS[(p.month - 1) % 12] || p.label;
+  const cust = getCustomer(state.customer);
+  const prev = idx > 0 ? rev[idx - 1] : null;
+  const mom = prev && prev.net_revenue > 0 ? ((p.net_revenue - prev.net_revenue) / prev.net_revenue) * 100 : null;
+  const momCls = mom === null ? "" : (mom >= 0 ? "up" : "down");
+  const momTxt = mom === null ? "İlk ay" : `${mom >= 0 ? "+" : ""}${mom.toFixed(1).replace(".", ",")}%`;
+  const totalYear = rev.reduce((a, x) => a + x.net_revenue, 0) || 1;
+  const yearShare = (100 * p.net_revenue) / totalYear;
+  const dueM = due[idx] || { expected_amount: 0, installment_count: 0 };
+
+  box.hidden = false;
+  box.innerHTML =
+    `<div class="drill-head"><strong>${esc(cust ? `${cust.name} · ` : "")}${esc(fullM)} ${p.year} detayı</strong><button type="button" class="drill-close" id="close-month-drill">Seçimi kaldır ×</button></div>`
+    + `<div class="drill-stats">`
+    + `<div class="drill-stat"><span>Net ciro</span><strong>${esc(fmtMoney(p.net_revenue))}</strong></div>`
+    + `<div class="drill-stat"><span>Önceki aya göre</span><strong class="${momCls}">${esc(momTxt)}</strong></div>`
+    + `<div class="drill-stat"><span>Fatura / Yıllık pay</span><strong>${p.invoice_count} · ${fmtPct(yearShare)}</strong></div>`
+    + `<div class="drill-stat"><span>Aylık tahsilat vadesi</span><strong>${esc(fmtCompact(dueM.expected_amount))}</strong></div>`
+    + `</div>`;
+  document.getElementById("close-month-drill").addEventListener("click", () => {
+    state.monthIdx = null;
+    renderAll();
+  });
+}
+
+function renderDonut() {
+  const isMonth = state.monthIdx !== null;
+  let items, total, titleSuffix;
+  if (isMonth) {
+    const p = SNAP.monthly_revenue[state.monthIdx];
+    const fullM = FULL_MONTHS[(p.month - 1) % 12] || p.label;
+    titleSuffix = `${fullM} ${p.year}`;
+    const mRows = getMonthCustomerBreakdown(state.monthIdx);
+    total = mRows.reduce((a, r) => a + r.m_rev, 0);
+    const top3 = mRows.slice(0, 3).map((r) => ({ code: r.code, name: r.name, amt: r.m_rev, pct: r.m_share }));
+    const rest = mRows.slice(3);
+    const restAmt = rest.reduce((a, r) => a + r.m_rev, 0);
+    items = rest.length > 0 ? [...top3, { code: "OTHER", name: "Diğer müşteriler", amt: restAmt, pct: total > 0 ? (100 * restAmt) / total : 0 }] : top3;
+    document.getElementById("donut-title").textContent = `Müşteri dağılımı · ${fullM}`;
+    document.getElementById("donut-badge").textContent = `${fullM} ${p.year}`;
+  } else {
+    titleSuffix = "Dönem toplamı";
+    total = SNAP.customer_table.reduce((a, r) => a + r.net_revenue, 0);
+    const top3 = SNAP.customer_table.slice(0, 3).map((r) => ({ code: r.code, name: r.name, amt: r.net_revenue, pct: r.share_pct }));
+    const rest = SNAP.customer_table.slice(3);
+    const restAmt = rest.reduce((a, r) => a + r.net_revenue, 0);
+    items = rest.length > 0 ? [...top3, { code: "OTHER", name: "Diğer müşteriler", amt: restAmt, pct: total > 0 ? (100 * restAmt) / total : 0 }] : top3;
+    document.getElementById("donut-title").textContent = "Müşteri dağılımı";
+    document.getElementById("donut-badge").textContent = `${SNAP.customer_table.length} aktif müşteri`;
+  }
+
+  const r = 70, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const selCust = getCustomer(state.customer);
+  const segs = items.map((it, idx) => {
+    const frac = Math.max(0, it.pct) / 100;
+    const len = Math.max(0, circ * frac - 2);
+    const isActive = state.customer !== "ALL" && it.code === state.customer;
+    const isDim = state.customer !== "ALL" && !isActive;
+    const seg = `<circle class="donut-slice${isDim ? " dim-slice" : ""}" data-code="${esc(it.code)}" data-name="${esc(it.name)}" data-amt="${it.amt}" data-pct="${it.pct}" cx="92" cy="92" r="${r}" fill="none" stroke="${DONUT_COLORS[Math.min(idx, 3)]}" stroke-width="${isActive ? 23 : 20}" stroke-dasharray="${len.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 92 92)"/>`;
+    offset += circ * frac;
+    return seg;
+  }).join("");
+
+  let centerMain = total >= 1e6 ? `${(total / 1e6).toFixed(2).replace(".", ",")} Mn` : `${Math.round(total / 1e3)} B`;
+  let centerSub = `${CUR} net ciro`;
+  if (selCust) {
+    const selVal = isMonth
+      ? ((SNAP.customer_monthly_revenue[selCust.code] || [])[state.monthIdx]?.net_revenue || 0)
+      : selCust.net_revenue;
+    const selPct = total > 0 ? (100 * selVal) / total : 0;
+    centerMain = selVal >= 1e6 ? `${(selVal / 1e6).toFixed(2).replace(".", ",")} Mn` : `${Math.round(selVal / 1e3)} B`;
+    centerSub = `${selCust.name} · ${fmtPct(selPct)}`;
+  }
+
+  document.getElementById("donut-chart").innerHTML =
+    `<svg viewBox="0 0 184 184" class="donut-svg" role="img" aria-label="Müşteri gelir dağılımı">`
+    + `<circle cx="92" cy="92" r="${r}" fill="none" stroke="#e6eef5" stroke-width="20"/>`
+    + segs
+    + `<text x="92" y="88" text-anchor="middle" class="donut-total">${esc(centerMain)}</text>`
+    + `<text x="92" y="106" text-anchor="middle" class="donut-sub">${esc(centerSub)}</text></svg>`;
+
+  document.getElementById("donut-legend").innerHTML = items.map((it, idx) => {
+    const isActive = state.customer !== "ALL" && it.code === state.customer;
+    const isDim = state.customer !== "ALL" && !isActive;
+    return `<li class="${isActive ? "active-leg" : (isDim ? "dim-leg" : "")}" data-code="${esc(it.code)}" tabindex="0">`
+      + `<span class="dot" style="background:${DONUT_COLORS[Math.min(idx, 3)]}"></span>`
+      + `<div class="leg-meta"><span class="leg-name">${esc(it.name)}</span><span class="leg-amt">${esc(fmtCompact(it.amt))}</span></div>`
+      + `<strong class="leg-pct">${fmtPct(it.pct)}</strong></li>`;
+  }).join("");
+
+  const top1Pct = items[0] ? items[0].pct : 0;
+  const top3Pct = items.slice(0, 3).reduce((a, x) => a + x.pct, 0);
+  document.getElementById("conc-foot").innerHTML =
+    `<span>En büyük müşteri (${esc(titleSuffix)}): <strong>${fmtPct(top1Pct)}</strong></span>`
+    + `<span>İlk 3 müşteri: <strong>${fmtPct(top3Pct)}</strong></span>`;
+
+  document.querySelectorAll("#donut-chart .donut-slice, #donut-legend li").forEach((el) => {
+    const code = el.dataset.code;
+    const toggle = () => {
+      const next = (!code || code === "OTHER") ? "ALL" : (state.customer === code ? "ALL" : code);
+      selectCustomerAndFocus(next);
+    };
+    el.addEventListener("click", toggle);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    if (el.classList.contains("donut-slice")) {
+      el.addEventListener("mouseenter", (e) => showTip(e, el.dataset.name, fmtMoney(Number(el.dataset.amt)), `Pay: ${fmtPct(Number(el.dataset.pct))} · Tıkla filtrele`));
+      el.addEventListener("mousemove", moveTip);
+      el.addEventListener("mouseleave", hideTip);
+    }
+  });
+}
+
+function renderAging(aging) {
+  const cust = getCustomer(state.customer);
+  const totalOpen = aging.reduce((a, b) => a + b.open_amount, 0);
+  const overdueAmt = aging.filter((b) => b.is_overdue).reduce((a, b) => a + b.open_amount, 0);
+  const overdueCnt = aging.filter((b) => b.is_overdue).reduce((a, b) => a + b.item_count, 0);
+  const ovPct = totalOpen > 0 ? (100 * overdueAmt) / totalOpen : 0;
+  const ovCls = ovPct >= 35 ? "risk" : (ovPct >= 18 ? "warn" : "good");
+
+  document.getElementById("aging-sub").textContent = `${cust ? `${cust.name} · ` : ""}Tahsil edilecek alacak: ${fmtMoney(totalOpen)}`;
+  const badge = document.getElementById("aging-badge");
+  badge.className = `badge badge-${ovCls}`;
+  badge.textContent = `${overdueCnt} gecikmiş fatura`;
+
+  const maxVal = Math.max(1, ...aging.map((b) => b.open_amount)) * 1.18;
+  const width = 490, height = 214, left = 12, right = 12, top = 24, bottom = 32;
+  const plotW = width - left - right, plotH = height - top - bottom;
+  const step = plotW / Math.max(1, aging.length);
+  const barW = Math.min(62, step * 0.66);
+
+  const bars = aging.map((b, idx) => {
+    const val = Math.max(0, b.open_amount);
+    const h = val > 0 ? Math.max(4, (val / maxVal) * plotH) : 2;
+    const x = left + idx * step + (step - barW) / 2;
+    const y = top + plotH - h;
+    const isSel = state.agingKey === b.key;
+    const cls = `bar-item${isSel ? " selected" : (state.agingKey ? " dimmed" : "")}`;
+    const fill = isSel ? "#102b46" : (b.is_overdue ? "#e06d1b" : "#0078d4");
+    const shortLabel = b.key === "not_due" ? "Vadesi gelm." : b.label;
+    return `<g class="${cls}" data-kind="aging" data-key="${esc(b.key)}" data-index="${idx}" tabindex="0" role="button" aria-pressed="${isSel}">`
+      + `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" class="bar-val">${esc(fmtCompact(val))}</text>`
+      + `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${fill}"/>`
+      + `<text x="${(x + barW / 2).toFixed(1)}" y="${height - 10}" text-anchor="middle" class="axis-label">${esc(shortLabel)}</text></g>`;
+  }).join("");
+
+  document.getElementById("aging-chart").innerHTML =
+    `<svg viewBox="0 0 ${width} ${height}" class="bar-svg" role="img" aria-label="Alacak yaşlandırma dağılımı">`
+    + `<line x1="${left}" y1="${top + plotH}" x2="${width - right}" y2="${top + plotH}" class="grid-line"/>`
+    + bars + `</svg>`;
+
+  document.getElementById("aging-readout").innerHTML =
+    `<span>Gecikmiş alacak toplamı: <strong>${esc(fmtMoney(overdueAmt))}</strong> (${fmtPct(ovPct)})</span>`
+    + `<span class="legend-inline"><span><i class="swatch" style="background:#0078d4"></i>Vadesi gelmemiş</span><span><i class="swatch" style="background:#e06d1b"></i>Gecikmiş alacak</span></span>`;
+
+  document.querySelectorAll('#aging-chart .bar-item[data-kind="aging"]').forEach((el) => {
+    const idx = Number(el.dataset.index);
+    const b = aging[idx];
+    const toggle = () => {
+      state.agingKey = state.agingKey === b.key ? null : b.key;
+      renderAll();
+    };
+    el.addEventListener("click", toggle);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    el.addEventListener("mouseenter", (e) => showTip(e, b.label, fmtMoney(b.open_amount), `${b.item_count} bekleyen fatura · Tıkla müşteri detayı`));
+    el.addEventListener("mousemove", moveTip);
+    el.addEventListener("mouseleave", hideTip);
+  });
+
+  const detailBox = document.getElementById("aging-detail");
+  if (!state.agingKey) {
+    detailBox.hidden = true;
+    return;
+  }
+  const activeBucket = SNAP.receivable_aging.find((b) => b.key === state.agingKey);
+  const firmBreakdown = SNAP.customer_table
+    .map((r) => {
+      const b = (SNAP.customer_aging[r.code] || []).find((x) => x.key === state.agingKey);
+      return { code: r.code, name: r.name, amt: b ? b.open_amount : 0, cnt: b ? b.item_count : 0 };
+    })
+    .filter((x) => x.amt > 0)
+    .sort((a, b) => b.amt - a.amt);
+
+  detailBox.hidden = false;
+  detailBox.innerHTML =
+    `<div class="drill-head"><strong>${esc(activeBucket ? activeBucket.label : "")} · Müşteri kırılımı</strong><button type="button" class="drill-close" id="close-aging-drill">Kapat ×</button></div>`
+    + `<div class="bucket-firms">${firmBreakdown.map((f) =>
+      `<button type="button" class="bucket-firm-btn" data-code="${esc(f.code)}"><strong>${esc(f.name)}</strong><span>${esc(fmtCompact(f.amt))} (${f.cnt})</span></button>`
+    ).join("") || "<span>Bu kovada açık kayıt yok.</span>"}</div>`;
+
+  document.getElementById("close-aging-drill").addEventListener("click", () => {
+    state.agingKey = null;
+    renderAll();
+  });
+  detailBox.querySelectorAll(".bucket-firm-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectCustomerAndFocus(btn.dataset.code);
+    });
+  });
+}
+
+function renderTable() {
+  const tbody = document.getElementById("cust-tbody");
+  const isMonth = state.monthIdx !== null;
+  let rows;
+  if (isMonth) {
+    const p = SNAP.monthly_revenue[state.monthIdx];
+    const fullM = FULL_MONTHS[(p.month - 1) % 12] || p.label;
+    document.getElementById("table-title").textContent = `Öne çıkan müşteriler · ${fullM}`;
+    document.getElementById("th-rev").textContent = `${p.label} Net Ciro`;
+    document.getElementById("th-share").textContent = `${p.label} Pay`;
+    rows = getMonthCustomerBreakdown(state.monthIdx).map((r) => ({
+      ...r, disp_rev: r.m_rev, disp_share: r.m_share, disp_cnt: r.m_cnt,
+    }));
+  } else {
+    document.getElementById("table-title").textContent = "Öne çıkan müşteriler";
+    document.getElementById("th-rev").textContent = "Net Ciro";
+    document.getElementById("th-share").textContent = "Pay";
+    rows = SNAP.customer_table.map((r) => ({
+      ...r, disp_rev: r.net_revenue, disp_share: r.share_pct, disp_cnt: r.invoice_count,
+    }));
+  }
+
+  tbody.innerHTML = rows.map((r) =>
+    `<tr class="cust-row${state.customer === r.code ? " active-row" : ""}" data-code="${esc(r.code)}" tabindex="0">`
+    + `<td><strong>${esc(r.name)}</strong><span class="sub-code">${esc(r.code)} · ${r.disp_cnt} fatura</span></td>`
+    + `<td class="num">${esc(fmtMoney(r.disp_rev))}</td>`
+    + `<td class="num">${fmtPct(r.disp_share)}</td>`
+    + `<td class="num">${esc(fmtMoney(r.open_receivable))}</td>`
+    + `<td class="num${r.overdue_receivable > 0 ? " overdue-cell" : ""}">${esc(fmtMoney(r.overdue_receivable))}</td>`
+    + `<td><div class="status-cell"><span class="badge badge-${statusCls(r.status)}">${esc(r.status)}</span>${r.overdue_receivable > 0 ? `<button type="button" class="btn-ghost-sm row-remind-btn" data-remind-code="${esc(r.code)}" style="padding:2px 7px;font-size:0.71rem">Hatırlat</button>` : ""}</div></td></tr>`
+  ).join("");
+
+  tbody.querySelectorAll(".row-remind-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openReminderModal(btn.dataset.remindCode);
+    });
+  });
+
+  tbody.querySelectorAll("tr").forEach((tr) => {
+    const toggle = () => {
+      const next = state.customer === tr.dataset.code ? "ALL" : tr.dataset.code;
+      selectCustomerAndFocus(next);
+    };
+    tr.addEventListener("click", toggle);
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+}
+
+function focusTopMetrics() {
+  if (window.scrollY > 40) {
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+  }
+  const kpi = document.getElementById("kpi-grid");
+  if (kpi) {
+    kpi.classList.remove("kpi-pulse");
+    void kpi.offsetWidth;
+    kpi.classList.add("kpi-pulse");
+  }
+}
+
+function selectCustomerAndFocus(nextCode) {
+  state.customer = nextCode || "ALL";
+  renderAll();
+  if (state.customer !== "ALL") {
+    focusTopMetrics();
+  }
+}
+
+function renderAll() {
+  const select = document.getElementById("customer-filter");
+  if (select) select.value = state.customer;
+  const topSelect = document.getElementById("top-customer-filter");
+  if (topSelect) {
+    topSelect.value = state.customer;
+    topSelect.classList.toggle("is-filtered", state.customer !== "ALL");
+  }
+  const cust = getCustomer(state.customer);
+  const scopeName = cust ? cust.name : "Tüm Şirket";
+  document.getElementById("due-scope-badge").textContent = scopeName;
+
+  const { rev, due, aging } = getActiveSeries();
+  const revSum = rev.reduce((a, p) => a + p.net_revenue, 0);
+  const peak = rev.find((p) => p.is_peak);
+
+  renderFilterBar();
+  renderKPIs(rev, due, aging);
+
+  document.getElementById("rev-sub").textContent = `${scopeName} · KDV hariç net ciro: ${fmtMoney(revSum)}`;
+  document.getElementById("rev-chart").innerHTML = renderGridBars(
+    rev, "net_revenue", (p) => (p.is_peak ? "#102b46" : "#0078d4"),
+    (p) => `${p.label} ${p.year}: ${fmtMoney(p.net_revenue)} (${p.invoice_count} fatura)`, "rev"
+  );
+  if (state.monthIdx !== null && rev[state.monthIdx]) {
+    const p = rev[state.monthIdx];
+    const share = revSum > 0 ? (100 * p.net_revenue) / revSum : 0;
+    document.getElementById("rev-readout").textContent =
+      `Seçili ay: ${p.label} ${p.year} · ${fmtMoney(p.net_revenue)} (${p.invoice_count} fatura · pay ${fmtPct(share)})`;
+  } else {
+    document.getElementById("rev-readout").textContent = peak
+      ? `Zirve ay: ${peak.label} ${peak.year} · ${fmtMoney(peak.net_revenue)} (${peak.invoice_count} fatura)`
+      : `Toplam net ciro: ${fmtMoney(revSum)}`;
+  }
+  renderMonthDetail(rev, due);
+
+  const upcomingSum = due.filter((m) => m.is_upcoming).reduce((a, m) => a + m.expected_amount, 0);
+  document.getElementById("due-chart").innerHTML = renderGridBars(
+    due, "expected_amount", (m) => (m.is_upcoming ? "#0078d4" : "#93c5fd"),
+    (m) => `${m.label} ${m.year} (${m.is_upcoming ? "Yaklaşan" : "Geçmiş"}): ${fmtMoney(m.expected_amount)}`, "due"
+  );
+  if (state.monthIdx !== null && due[state.monthIdx]) {
+    const m = due[state.monthIdx];
+    document.getElementById("due-readout").textContent =
+      `Seçili ay: ${m.label} ${m.year} (${m.is_upcoming ? "Yaklaşan" : "Geçmiş"}) · ${fmtMoney(m.expected_amount)} (${m.installment_count} kalem)`;
+  } else {
+    document.getElementById("due-readout").textContent =
+      `Yaklaşan vadeler toplamı: ${fmtMoney(upcomingSum)} · Ort. vade ${Math.round(SNAP.average_term_days)} gün`;
+  }
+
+function bankDraftHref(vendor) {
+  if (!Number.isFinite(vendor.open_payable) || vendor.open_payable < 0.005) return "";
+  const subject = `Ödeme talimatı taslağı: ${vendor.code}`;
+  const body = [
+    "TASLAK — Alıcı, banka bilgileri ve ödenecek tutar doğrulanmadan işlem yapmayın.",
+    `Tedarikçi: ${vendor.name} (${vendor.code})`,
+    `Toplam açık borç: ${fmtExactMoney(vendor.open_payable)}`,
+    `Bakiye tarihi: ${SNAP.as_of}`,
+    `İç referans (cari kodu / bakiye tarihi): ${vendor.code} / ${SNAP.as_of}`,
+    "",
+    "Ödenecek tutar: [doğrulayın]",
+    "Alıcı IBAN ve unvanı: [doğrulayın]",
+  ].join("\r\n");
+  return emptyRecipientMailto(subject, body);
+}
+
+function emptyRecipientMailto(subject, body) {
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function renderReconciliation() {
+  const accounts = SNAP.account_statements;
+  const select = document.getElementById("recon-account");
+  const summary = document.getElementById("recon-summary");
+  const items = document.getElementById("recon-items");
+  const lines = document.getElementById("recon-lines");
+  const mail = document.getElementById("recon-mail");
+  const download = document.getElementById("recon-download");
+  select.replaceChildren(new Option("Cari seçin", ""), ...accounts.map((account, index) =>
+    new Option(`${account.name} (${account.code}) · ${account.kind === "vendor" ? "Tedarikçi" : "Müşteri"}`, index)));
+  function selected() { return select.value === "" ? null : accounts[Number(select.value)]; }
+  function heading(account) {
+    return [
+      `Cari: ${account.name} (${account.code})`,
+      `Referans tarihi: ${SNAP.as_of}`,
+      `${account.kind === "vendor" ? "Açık borç" : "Açık alacak"}: ${fmtExactMoney(account.total)} · ${account.items.length} kalem`,
+      "Yalnızca açık kalemlerdir; tam cari ekstre değildir.",
+    ].join("\r\n");
+  }
+  function update() {
+    const account = selected();
+    mail.hidden = download.hidden = !account;
+    items.hidden = !account || !account.items.length;
+    lines.innerHTML = account ? account.items.map((item) =>
+      `<tr><td>${esc(item.document)}</td><td>${esc(item.due)}</td><td class="num">${esc(fmtExactMoney(item.amount))}</td></tr>`
+    ).join("") : "";
+    summary.textContent = account
+      ? `${SNAP.as_of} · ${account.items.length} açık kalem · ${fmtExactMoney(account.total)}`
+      : accounts.length ? "Mutabakat için bir cari seçin." : "Gösterilecek cari hesap yok.";
+    if (account) mail.href = emptyRecipientMailto(`Cari mutabakat: ${account.code}`, heading(account)
+      + "\r\nLütfen bakiyeyi doğrulayın. Göndermeden önce indirilen kalem listesini ekleyin.");
+    else mail.removeAttribute("href");
+  }
+  select.addEventListener("change", update);
+  download.addEventListener("click", () => {
+    const account = selected();
+    if (!account) return;
+    const text = [heading(account), "", "Belge | Vade | Kalan tutar", ...account.items.map((item) =>
+      `${item.document} | ${item.due} | ${fmtExactMoney(item.amount)}`)].join("\r\n");
+    const url = URL.createObjectURL(new Blob([text], {type: "text/plain;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `cari-mutabakat-${SNAP.as_of}.txt`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  update();
+}
+renderReconciliation();
+
+function renderCollateralRisk() {
+  const customers = SNAP.account_statements.filter((account) => account.kind === "customer");
+  const labels = {
+    over_limit: ["Limit aşıldı", "risk"],
+    at_limit: ["Limit doldu", "warn"],
+    under_limit: ["Limit altında", "good"],
+    undefined: ["Limit tanımsız", ""],
+  };
+  document.getElementById("collateral-table").hidden = !customers.length;
+  document.getElementById("collateral-empty").hidden = Boolean(customers.length);
+  document.getElementById("collateral-lines").innerHTML = customers.map((customer) => {
+    const [label, color] = labels[customer.collateral_status];
+    const atRisk = customer.collateral_status === "at_limit" || customer.collateral_status === "over_limit";
+    const limit = customer.collateral_limit === null ? "—" : fmtExactMoney(customer.collateral_limit);
+    const draft = atRisk ? emptyRecipientMailto(`Teminat riski: ${customer.code}`, [
+      `Cari: ${customer.name} (${customer.code}) · ${SNAP.as_of}`,
+      `Açık alacak: ${fmtExactMoney(customer.total)} · Teminat limiti: ${limit}`,
+      `Durum: ${label}. Satış durdurma önerisini inceleyin; bu bir PoC simülasyonudur.`,
+    ].join("\r\n")) : "";
+    return `<tr><td><strong>${esc(customer.name)}</strong><span class="sub-code">${esc(customer.code)}</span></td>`
+      + `<td class="num">${esc(fmtExactMoney(customer.total))}</td><td class="num">${esc(limit)}</td>`
+      + `<td><span class="badge ${color ? "badge-" + color : ""}">${label}</span></td>`
+      + `<td>${atRisk ? `<span>Satışı durdurmayı değerlendir</span> <a class="action" href="${esc(draft)}" aria-label="${esc(customer.name)}: İlgili birime e-posta taslağı">E-posta taslağı</a>` : "—"}</td></tr>`;
+  }).join("");
+}
+renderCollateralRisk();
+
+function renderProfitabilityAndVendors() {
+  const series = SNAP.monthly_profitability || [];
+  const chartEl = document.getElementById("profit-chart");
+  if (chartEl && series.length) {
+    const maxRaw = Math.max(0, ...series.map((p) => Math.max(p.net_revenue, p.net_expense)));
+    const maxVal = maxRaw > 0 ? maxRaw * 1.15 : 1;
+    const width = 960, height = 224, left = 52, right = 12, top = 16, bottom = 30;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const grid = [0, 0.33, 0.66, 1].map((t) => {
+      const y = top + plotH * (1 - t);
+      return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" class="grid-line"/><text x="${left - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" class="y-label">${esc(fmtAxis(maxVal * t))}</text>`;
+    }).join("");
+    const step = plotW / series.length;
+    const bw = Math.max(14, Math.min(24, step * 0.34));
+    const bars = series.map((p, idx) => {
+      const revH = p.net_revenue > 0 ? Math.max(3, (p.net_revenue / maxVal) * plotH) : 2;
+      const expH = p.net_expense > 0 ? Math.max(3, (p.net_expense / maxVal) * plotH) : 2;
+      const cx = left + idx * step + step / 2;
+      const isSel = state.monthIdx === idx;
+      const cls = `bar-item${isSel ? " selected" : (state.monthIdx !== null ? " dimmed" : "")}`;
+      return `<g class="${cls}" data-kind="profit" data-index="${idx}" tabindex="0" role="button">`
+        + `<rect x="${(cx - bw - 2).toFixed(1)}" y="${(top + plotH - revH).toFixed(1)}" width="${bw.toFixed(1)}" height="${revH.toFixed(1)}" rx="4" fill="${isSel ? "#102b46" : "#0078d4"}"/>`
+        + `<rect x="${(cx + 2).toFixed(1)}" y="${(top + plotH - expH).toFixed(1)}" width="${bw.toFixed(1)}" height="${expH.toFixed(1)}" rx="4" fill="#e06d1b"/>`
+        + `<text x="${cx.toFixed(1)}" y="${height - 9}" text-anchor="middle" class="axis-label">${esc(p.label)}</text></g>`;
+    }).join("");
+    chartEl.innerHTML = `<svg viewBox="0 0 ${width} ${height}" class="bar-svg" role="img" aria-label="Aylık gelir ve tedarikçi gideri">${grid}${bars}</svg>`;
+    chartEl.querySelectorAll('.bar-item[data-kind="profit"]').forEach((el) => {
+      const idx = Number(el.dataset.index);
+      const p = series[idx];
+      const fullM = FULL_MONTHS[(p.month - 1) % 12] || p.label;
+      el.addEventListener("click", () => {
+        state.monthIdx = state.monthIdx === idx ? null : idx;
+        hideTip();
+        renderAll();
+      });
+      el.addEventListener("mouseenter", (e) => showTip(e, `${fullM} ${p.year} · Kârlılık`, `Gelir: ${fmtMoney(p.net_revenue)} · Gider: ${fmtMoney(p.net_expense)}`, `Net kâr: ${fmtMoney(p.net_profit)} (${fmtPct(p.profit_margin_pct)})`));
+      el.addEventListener("mousemove", moveTip);
+      el.addEventListener("mouseleave", hideTip);
+    });
+  }
+  const vtbody = document.getElementById("vendor-tbody");
+  if (vtbody) {
+    const vendors = SNAP.vendor_table || [];
+    vtbody.innerHTML = vendors.map((v) => {
+      const draftHref = bankDraftHref(v);
+      return `<tr>`
+      + `<td><strong>${esc(v.name)}</strong><span class="sub-code">${esc(v.code)} · ${v.invoice_count} alım faturası</span></td>`
+      + `<td class="num">${esc(fmtMoney(v.net_expense))}</td>`
+      + `<td class="num">${fmtPct(v.share_pct)}</td>`
+      + `<td class="num">${esc(fmtMoney(v.paid_amount))}</td>`
+      + `<td class="num${v.overdue_payable > 0 ? " overdue-cell" : ""}">${esc(fmtMoney(v.open_payable))}</td>`
+      + `<td><span class="badge badge-${statusCls(v.status)}">${esc(v.status)}</span></td>`
+      + `<td>${draftHref ? `<a class="action" href="${esc(draftHref)}" aria-describedby="payment-draft-help" aria-label="${esc(v.name)}: Banka talimatı taslağı aç">Taslak aç</a>` : "—"}</td></tr>`;
+    }).join("");
+  }
+}
+
+  renderDonut();
+  renderProfitabilityAndVendors();
+  renderAging(aging);
+  renderTable();
+  renderActionCenter();
+
+  const revTotal = revSum || 1;
+  document.querySelectorAll('.bar-item[data-kind="rev"], .bar-item[data-kind="due"]').forEach((el) => {
+    const idx = Number(el.dataset.index);
+    const kind = el.dataset.kind;
+    const toggleMonth = () => {
+      state.monthIdx = state.monthIdx === idx ? null : idx;
+      hideTip();
+      renderAll();
+    };
+    el.addEventListener("click", toggleMonth);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleMonth(); } });
+    el.addEventListener("mouseenter", (e) => {
+      if (kind === "rev" && rev[idx]) {
+        const p = rev[idx];
+        const fullM = FULL_MONTHS[(p.month - 1) % 12] || p.label;
+        const share = (100 * p.net_revenue) / revTotal;
+        showTip(e, `${fullM} ${p.year} · ${scopeName}`, fmtMoney(p.net_revenue), `${p.invoice_count} fatura · pay ${fmtPct(share)} · Tıkla detay`);
+      } else if (kind === "due" && due[idx]) {
+        const m = due[idx];
+        const fullM = FULL_MONTHS[(m.month - 1) % 12] || m.label;
+        showTip(e, `${fullM} ${m.year} (${m.is_upcoming ? "Yaklaşan vade" : "Geçmiş vade"})`, fmtMoney(m.expected_amount), `${m.installment_count} vade kalemi · Tıkla filtrele`);
+      }
+    });
+    el.addEventListener("mousemove", moveTip);
+    el.addEventListener("mouseleave", hideTip);
+  });
+}
+
+document.getElementById("customer-filter").addEventListener("change", (e) => {
+  selectCustomerAndFocus(e.target.value || "ALL");
+});
+const topCustomerSelect = document.getElementById("top-customer-filter");
+if (topCustomerSelect) {
+  topCustomerSelect.addEventListener("change", (e) => {
+    selectCustomerAndFocus(e.target.value || "ALL");
+  });
+}
+document.getElementById("reset-filter").addEventListener("click", () => {
+  state.customer = "ALL";
+  state.monthIdx = null;
+  state.agingKey = null;
+  renderAll();
+});
+document.getElementById("clear-all-filters").addEventListener("click", () => {
+  state.customer = "ALL";
+  state.monthIdx = null;
+  state.agingKey = null;
+  renderAll();
+});
+
+document.querySelectorAll(".nav a").forEach((link) => {
+  link.addEventListener("click", () => {
+    document.querySelectorAll(".nav a").forEach((a) => a.classList.remove("active"));
+    link.classList.add("active");
+  });
+});
+
+const moreMenuBtn = document.getElementById("more-menu-btn");
+const moreMenu = document.getElementById("more-menu");
+function setMoreMenuOpen(open) {
+  if (!moreMenu || !moreMenuBtn) return;
+  moreMenu.hidden = !open;
+  moreMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+if (moreMenuBtn && moreMenu) {
+  moreMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setMoreMenuOpen(moreMenu.hidden);
+  });
+  document.addEventListener("click", (e) => {
+    if (!moreMenu.hidden && !moreMenu.contains(e.target) && !moreMenuBtn.contains(e.target)) {
+      setMoreMenuOpen(false);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setMoreMenuOpen(false);
+  });
+}
+
+document.getElementById("export-csv").addEventListener("click", () => {
+  setMoreMenuOpen(false);
+  const { rev, aging } = getActiveSeries();
+  const cust = getCustomer(state.customer);
+  const tag = cust ? cust.code : "tum-sirket";
+  const rows = [
+    ["Bolum", "Kapsam", "Kalem", "Tutar (" + CUR + ")", "Adet / Pay"],
+    ...rev.map((p) => ["Aylik Ciro", cust ? cust.name : "Tum Sirket", `${p.label} ${p.year}`, p.net_revenue.toFixed(2), `${p.invoice_count} fatura`]),
+    ...(SNAP.monthly_profitability || []).map((p) => ["Aylik Kar", "Tum Sirket", `${p.label} ${p.year}`, p.net_profit.toFixed(2), `%${p.profit_margin_pct.toFixed(1)}`]),
+    ...SNAP.customer_table.map((r) => ["Musteri", r.code, r.name, r.net_revenue.toFixed(2), `%${r.share_pct.toFixed(1)}`]),
+    ...(SNAP.vendor_table || []).map((v) => ["Tedarikci", v.code, v.name, v.net_expense.toFixed(2), `%${v.share_pct.toFixed(1)}`]),
+    ...aging.map((b) => ["Yaslandirma", cust ? cust.name : "Tum Sirket", b.label, b.open_amount.toFixed(2), `${b.item_count} kalem`]),
+  ];
+  const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `wavecore-${tag}-${SNAP.as_of}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ---- Aksiyon Merkezi (Action Center) ----
+const REMINDED_STORAGE_KEY = "core_v1_reminded_v1";
+const RULES_STORAGE_KEY = "core_v1_action_rules_v1";
+
+function loadJsonStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function saveJsonStore(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+}
+
+const DEFAULT_RULES = {
+  weeklyEnabled: true,
+  weeklyDay: "MON",
+  weeklyTime: "09:00",
+  steppedEnabled: true,
+  reconEnabled: false,
+  approvalRequired: true,
+};
+
+let actionRules = Object.assign({}, DEFAULT_RULES, loadJsonStore(RULES_STORAGE_KEY, {}));
+let remindedMap = loadJsonStore(REMINDED_STORAGE_KEY, {});
+let activeModalCtx = { mode: "customer", code: null, tone: "nazik" };
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("action-toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function suggestToneForCustomer(r) {
+  const ratio = r.open_receivable > 0 ? r.overdue_receivable / r.open_receivable : 0;
+  if (ratio >= 0.45 || r.overdue_receivable >= 400000) return "eskalasyon";
+  if (ratio >= 0.25 || r.overdue_receivable >= 150000) return "resmi";
+  return "nazik";
+}
+
+function toneLabel(tone) {
+  if (tone === "eskalasyon") return "+30g · Eskalasyon";
+  if (tone === "resmi") return "+15g · Resmi";
+  return "+7g · Nazik";
+}
+
+function buildCustomerDraft(r, tone) {
+  const emailSlug = String(r.name || r.code).toLowerCase()
+    .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+    .replace(/[^a-z0-9]+/g, "").slice(0, 18) || "musteri";
+  const to = `finans@${emailSlug}.com.tr`;
+  const overdueStr = fmtMoney(r.overdue_receivable);
+  const openStr = fmtMoney(r.open_receivable);
+
+  if (tone === "eskalasyon") {
+    return {
+      to,
+      subject: `Acil Ödeme Hatırlatması — ${r.name} (${overdueStr} vadesi geçmiş bakiye)`,
+      body: `Sayın ${r.name} Finans ve Yönetim Ekibi,
+
+${SNAP.as_of} itibarıyla cari hesabınızda toplam ${openStr} açık bakiye bulunmakta olup, bunun ${overdueStr} tutarındaki kısmı vadesini aşmıştır.
+
+Sevkiyat ve kredi limit akışımızın kesintiye uğramaması adına, ilgili tutarın en geç 2 iş günü içerisinde ödenmesini ve dekontun tarafımızla paylaşılmasını rica ederiz.
+
+Bilgilerinize sunar, iyi çalışmalar dileriz.
+Finans Yönetimi`,
+      whatsapp: `Merhaba, ${r.name} cari hesabında ${SNAP.as_of} itibarıyla ${overdueStr} vadesi geçmiş bakiye (toplam açık ${openStr}) görünmektedir. Ödeme planı ve dekontu bugün paylaşabilir misiniz?`,
+    };
+  }
+  if (tone === "resmi") {
+    return {
+      to,
+      subject: `Vadesi Geçen Bakiye Bildirimi — ${r.name} (${overdueStr})`,
+      body: `Sayın ${r.name} Muhasebe & Finans Departmanı,
+
+Cari hesap kayıtlarımıza göre (${SNAP.as_of}) toplam ${openStr} açık bakiyenizin ${overdueStr} tutarındaki kısmının vadesi geçmiştir.
+
+Ödeme planınızı veya gerçekleştirilmiş bir transfer varsa dekont bilgilerini bizimle paylaşmanızı rica ederiz.
+
+Saygılarımızla,
+Finans Departmanı`,
+      whatsapp: `Merhaba ${r.name} finans ekibi, ${SNAP.as_of} itibarıyla ${overdueStr} vadesi geçen bakiyeniz hakkında güncel ödeme planınızı paylaşabilir misiniz? Teşekkürler.`,
+    };
+  }
+  return {
+    to,
+    subject: `Ödeme Hatırlatması — ${r.name} (${overdueStr})`,
+    body: `Merhaba ${r.name} Finans Ekibi,
+
+Kısa bir hatırlatma olarak paylaşmak isteriz: ${SNAP.as_of} itibarıyla cari hesabınızda vadesi geçmiş ${overdueStr} (toplam tahsil edilecek ${openStr}) bakiye görünmektedir.
+
+Ödemeniz gerçekleştiyse bu mesajı dikkate almayabilirsiniz; planlanan ödeme tarihini paylaşırsanız memnun oluruz.
+
+İyi çalışmalar dileriz.`,
+    whatsapp: `Merhaba, küçük bir hatırlatma: ${r.name} hesabında ${overdueStr} vadesi geçmiş bakiye görünmektedir. Ödeme gerçekleştiyse dikkate almayınız, teşekkürler.`,
+  };
+}
+
+function buildDigestDraft() {
+  const overdueList = SNAP.customer_table
+    .filter((r) => r.overdue_receivable > 0)
+    .sort((a, b) => b.overdue_receivable - a.overdue_receivable);
+  const totalOverdue = overdueList.reduce((a, r) => a + r.overdue_receivable, 0);
+  const totalOpen = SNAP.customer_table.reduce((a, r) => a + r.open_receivable, 0);
+  const lines = overdueList.map((r, i) =>
+    `${i + 1}. ${r.name} (${r.code}): Gecikmiş ${fmtMoney(r.overdue_receivable)} / Toplam açık ${fmtMoney(r.open_receivable)}`
+  ).join("\n");
+  return {
+    to: "",
+    subject: `Haftalık Tahsilat & Nakit Özeti — ${SNAP.as_of} (Gecikmiş: ${fmtMoney(totalOverdue)})`,
+    body: `Merhaba,
+
+${SNAP.as_of} tarihli Core v1 haftalık tahsilat özeti aşağıdadır:
+
+• Toplam tahsil edilecek alacak: ${fmtMoney(totalOpen)}
+• Toplam gecikmiş alacak: ${fmtMoney(totalOverdue)} (${overdueList.length} müşteri)
+
+Öncelikli takip listesi:
+${lines || "Gecikmiş alacak bulunmamaktadır."}
+
+Detaylar için Core v1 Finansal İzleme Panelini inceleyebilirsiniz.`,
+    whatsapp: `Core v1 Haftalık Özet (${SNAP.as_of}): Toplam gecikmiş alacak ${fmtMoney(totalOverdue)} (${overdueList.length} müşteri). İlk sırada: ${overdueList[0] ? overdueList[0].name + " (" + fmtMoney(overdueList[0].overdue_receivable) + ")" : "Yok"}.`,
+  };
+}
+
+function syncModalMailto() {
+  const to = document.getElementById("modal-to").value.trim();
+  const subject = document.getElementById("modal-subject").value;
+  const body = document.getElementById("modal-body").value;
+  const link = document.getElementById("modal-mailto");
+  if (link) {
+    link.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+}
+
+function populateModal() {
+  const toneTabs = document.getElementById("modal-tone-tabs");
+  const markBtn = document.getElementById("modal-mark-sent");
+  let draft;
+  if (activeModalCtx.mode === "digest") {
+    draft = buildDigestDraft();
+    document.getElementById("modal-title").textContent = "Haftalık Yönetici Özeti Taslağı";
+    document.getElementById("modal-sub").textContent = "İç yönetim ve finans ekibi için otomatik derlendi";
+    if (toneTabs) toneTabs.style.display = "none";
+    if (markBtn) markBtn.style.display = "none";
+  } else {
+    const r = getCustomer(activeModalCtx.code);
+    if (!r) return;
+    draft = buildCustomerDraft(r, activeModalCtx.tone);
+    document.getElementById("modal-title").textContent = `Ödeme Hatırlatması · ${r.name}`;
+    document.getElementById("modal-sub").textContent = `Gecikmiş: ${fmtMoney(r.overdue_receivable)} · Toplam tahsil edilecek: ${fmtMoney(r.open_receivable)}`;
+    if (toneTabs) {
+      toneTabs.style.display = "flex";
+      toneTabs.querySelectorAll(".tone-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tone === activeModalCtx.tone);
+      });
+    }
+    if (markBtn) markBtn.style.display = "inline-block";
+  }
+  document.getElementById("modal-to").value = draft.to;
+  document.getElementById("modal-subject").value = draft.subject;
+  document.getElementById("modal-body").value = draft.body;
+  activeModalCtx.whatsappText = draft.whatsapp;
+  syncModalMailto();
+}
+
+function openReminderModal(code) {
+  const r = getCustomer(code);
+  if (!r) return;
+  activeModalCtx = { mode: "customer", code: r.code, tone: suggestToneForCustomer(r) };
+  populateModal();
+  const backdrop = document.getElementById("action-modal");
+  if (backdrop) backdrop.hidden = false;
+}
+
+function openDigestModal() {
+  activeModalCtx = { mode: "digest", code: null, tone: "resmi" };
+  populateModal();
+  const backdrop = document.getElementById("action-modal");
+  if (backdrop) backdrop.hidden = false;
+}
+
+function closeActionModal() {
+  const backdrop = document.getElementById("action-modal");
+  if (backdrop) backdrop.hidden = true;
+}
+
+function syncRulesUI() {
+  const el = (id) => document.getElementById(id);
+  if (el("rule-weekly-enabled")) el("rule-weekly-enabled").checked = !!actionRules.weeklyEnabled;
+  if (el("rule-weekly-day")) el("rule-weekly-day").value = actionRules.weeklyDay || "MON";
+  if (el("rule-weekly-time")) el("rule-weekly-time").value = actionRules.weeklyTime || "09:00";
+  if (el("rule-stepped-enabled")) el("rule-stepped-enabled").checked = !!actionRules.steppedEnabled;
+  if (el("rule-recon-enabled")) el("rule-recon-enabled").checked = !!actionRules.reconEnabled;
+  if (el("rule-approval-required")) el("rule-approval-required").checked = !!actionRules.approvalRequired;
+  const badge = el("rules-mode-badge");
+  if (badge) {
+    badge.textContent = actionRules.approvalRequired ? "Onaylı taslak" : "Otomatik gönderim";
+    badge.className = `badge ${actionRules.approvalRequired ? "badge-ok" : "badge-warn"}`;
+  }
+}
+
+function renderActionCenter() {
+  const overdue = SNAP.customer_table
+    .filter((r) => r.overdue_receivable > 0)
+    .sort((a, b) => b.overdue_receivable - a.overdue_receivable);
+  const navPill = document.getElementById("nav-overdue-count");
+  if (navPill) {
+    navPill.textContent = String(overdue.length);
+    navPill.style.display = overdue.length ? "inline-block" : "none";
+  }
+  const badge = document.getElementById("action-queue-badge");
+  if (badge) {
+    badge.textContent = `${overdue.length} öncelikli müşteri`;
+    badge.className = `badge ${overdue.length ? "badge-warn" : "badge-ok"}`;
+  }
+  const totalOverdue = overdue.reduce((a, r) => a + r.overdue_receivable, 0);
+  const sub = document.getElementById("action-queue-sub");
+  if (sub) {
+    sub.textContent = overdue.length
+      ? `Toplam ${fmtMoney(totalOverdue)} gecikmiş alacak için hazır hatırlatma taslakları`
+      : "Tüm müşteriler vadesinde — gecikmiş alacak bulunmuyor";
+  }
+  const listEl = document.getElementById("action-queue-list");
+  if (listEl) {
+    if (!overdue.length) {
+      listEl.innerHTML = `<div class="action-row"><div class="action-row-main"><div class="action-row-title">Gecikmiş alacak yok</div><div class="action-row-meta">Tüm tahsilatlar planlanan vade içinde.</div></div></div>`;
+    } else {
+      listEl.innerHTML = overdue.map((r) => {
+        const tone = suggestToneForCustomer(r);
+        const rec = remindedMap[r.code];
+        const sentTag = rec ? `<span class="reminded-tag">Hatırlatıldı · ${esc(rec.date)}</span>` : "";
+        return `<div class="action-row">`
+          + `<div class="action-row-main">`
+          + `<div class="action-row-title"><span>${esc(r.name)}</span><span class="badge badge-${tone === "eskalasyon" ? "risk" : "warn"}">${esc(toneLabel(tone))}</span>${sentTag}</div>`
+          + `<div class="action-row-meta">Gecikmiş: <strong>${esc(fmtMoney(r.overdue_receivable))}</strong> · Toplam tahsil edilecek: ${esc(fmtMoney(r.open_receivable))}</div>`
+          + `</div>`
+          + `<div class="action-row-actions">`
+          + `<button type="button" class="btn-primary-sm queue-remind-btn" data-code="${esc(r.code)}">Hatırlat</button>`
+          + `</div></div>`;
+      }).join("");
+      listEl.querySelectorAll(".queue-remind-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openReminderModal(btn.dataset.code));
+      });
+    }
+  }
+  syncRulesUI();
+}
+
+// Bind modal & rule events
+["modal-to", "modal-subject", "modal-body"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", syncModalMailto);
+});
+document.querySelectorAll("#modal-tone-tabs .tone-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activeModalCtx.tone = btn.dataset.tone;
+    populateModal();
+  });
+});
+const closeBtn = document.getElementById("modal-close-btn");
+if (closeBtn) closeBtn.addEventListener("click", closeActionModal);
+const modalBackdrop = document.getElementById("action-modal");
+if (modalBackdrop) {
+  modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeActionModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modalBackdrop.hidden) closeActionModal(); });
+}
+const copyEmailBtn = document.getElementById("modal-copy-email");
+if (copyEmailBtn) {
+  copyEmailBtn.addEventListener("click", async () => {
+    const text = `Konu: ${document.getElementById("modal-subject").value}
+
+${document.getElementById("modal-body").value}`;
+    try { await navigator.clipboard.writeText(text); showToast("E-posta taslağı panoya kopyalandı."); }
+    catch (_) { showToast("Kopyalama desteklenmiyor — metni manuel seçebilirsiniz."); }
+  });
+}
+const copyWaBtn = document.getElementById("modal-copy-wa");
+if (copyWaBtn) {
+  copyWaBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(activeModalCtx.whatsappText || ""); showToast("WhatsApp taslağı panoya kopyalandı."); }
+    catch (_) { showToast("Kopyalama desteklenmiyor."); }
+  });
+}
+const markSentBtn = document.getElementById("modal-mark-sent");
+if (markSentBtn) {
+  markSentBtn.addEventListener("click", () => {
+    if (activeModalCtx.mode !== "customer" || !activeModalCtx.code) return;
+    const now = new Date();
+    const d = `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}`;
+    remindedMap[activeModalCtx.code] = { date: d, tone: activeModalCtx.tone };
+    saveJsonStore(REMINDED_STORAGE_KEY, remindedMap);
+    renderActionCenter();
+    closeActionModal();
+    showToast("Hatırlatma kaydı işlendi.");
+  });
+}
+const openDigestBtn = document.getElementById("open-digest-btn");
+if (openDigestBtn) openDigestBtn.addEventListener("click", openDigestModal);
+
+const exportVendorsBtn = document.getElementById("export-vendors-csv");
+if (exportVendorsBtn) {
+  exportVendorsBtn.addEventListener("click", () => {
+    const vendors = SNAP.vendor_table || [];
+    const rows = [
+      ["Tedarikci Kodu", "Tedarikci", "Alim Toplami (" + CUR + ")", "Odenen", "Acik Borc", "Gecikmis Borc", "Durum"],
+      ...vendors.map((v) => [v.code, v.name, v.net_expense.toFixed(2), v.paid_amount.toFixed(2), v.open_payable.toFixed(2), v.overdue_payable.toFixed(2), v.status]),
+    ];
+    const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `core-v1-tedarikci-odeme-listesi-${SNAP.as_of}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Tedarikçi ödeme listesi indirildi.");
+  });
+}
+
+["rule-weekly-enabled", "rule-weekly-day", "rule-weekly-time", "rule-stepped-enabled", "rule-recon-enabled", "rule-approval-required"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("change", () => {
+    actionRules = {
+      weeklyEnabled: document.getElementById("rule-weekly-enabled").checked,
+      weeklyDay: document.getElementById("rule-weekly-day").value,
+      weeklyTime: document.getElementById("rule-weekly-time").value,
+      steppedEnabled: document.getElementById("rule-stepped-enabled").checked,
+      reconEnabled: document.getElementById("rule-recon-enabled").checked,
+      approvalRequired: document.getElementById("rule-approval-required").checked,
+    };
+    saveJsonStore(RULES_STORAGE_KEY, actionRules);
+    syncRulesUI();
+    showToast("Otomasyon kuralı kaydedildi.");
+  });
+});
+
+const exportRulesBtn = document.getElementById("export-rules-btn");
+if (exportRulesBtn) {
+  exportRulesBtn.addEventListener("click", () => {
+    const policy = {
+      schema_version: "1.0",
+      exported_at: new Date().toISOString(),
+      approval_mode: actionRules.approvalRequired ? "draft_only" : "auto_send",
+      dry_run: !!actionRules.approvalRequired,
+      timezone: "Europe/Istanbul",
+      rules: [
+        {
+          id: "weekly-overdue-digest",
+          name: "Haftalık gecikmiş alacak özeti",
+          enabled: !!actionRules.weeklyEnabled,
+          schedule: { frequency: "weekly", day: actionRules.weeklyDay, time: actionRules.weeklyTime },
+          channel: "email",
+          audience: "internal_exec",
+        },
+        {
+          id: "stepped-customer-reminder",
+          name: "Kademeli müşteri ödeme hatırlatması",
+          enabled: !!actionRules.steppedEnabled,
+          tiers: [
+            { min_days: 7, tone: "nazik" },
+            { min_days: 15, tone: "resmi", cc_sales: true },
+            { min_days: 30, tone: "eskalasyon", cc_sales: true, cc_cfo: true },
+          ],
+          require_human_approval: !!actionRules.approvalRequired,
+        },
+        {
+          id: "monthly-reconciliation",
+          name: "Aylık cari bakiye mutabakat taslağı",
+          enabled: !!actionRules.reconEnabled,
+          schedule: { frequency: "monthly", day_of_month: 28, time: "14:00" },
+          require_human_approval: true,
+        },
+      ],
+    };
+    const blob = new Blob([JSON.stringify(policy, null, 2)], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "reminder-rules.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("reminder-rules.json indirildi (on-prem deploy için hazır).");
+  });
+}
+
+renderAll();
+</script>
+
+</body>
+</html>
