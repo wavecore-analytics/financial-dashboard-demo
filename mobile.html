@@ -548,40 +548,37 @@ body.mode-fluid .status-bar { display: none; }
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 .financial-scope { margin-bottom: 8px; }
+.financial-scope-date:first-child { flex-basis: 100%; }
 .financial-scope {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--white);
+  gap: 4px 20px;
   color: var(--muted);
-  font-size: 0.6875rem;
-  line-height: 1.35;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
-.financial-scope-dates {
+.financial-scope-date {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  align-items: baseline;
+  gap: 0 6px;
   min-width: 0;
   margin: 0;
 }
-.financial-scope dt { font-weight: 600; }
+.financial-scope dt { font-weight: 500; }
 .financial-scope dd {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 .financial-scope time { white-space: nowrap; }
 .financial-scope-status {
   margin-inline-start: auto;
-  padding: 3px 8px;
+  padding: 1px 8px;
   border-radius: 999px;
-  background: var(--paper);
+  background: var(--line-soft);
   font-weight: 650;
 }
 .financial-scope-status.is-demo { background: var(--blue-soft); color: var(--blue-dark); }
@@ -841,11 +838,7 @@ body.mode-fluid .status-bar { display: none; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 8px;
-  padding: 8px 0 0;
   padding-right: 23px;
-  border-top: 1px solid #f0e7dc;
-  border-left: 0;
   text-align: left;
 }
 .expense-tax .vat-balance dt { color: var(--ink); font-size: 11px; font-weight: 700; }
@@ -1973,10 +1966,8 @@ body.mode-fluid .status-bar { display: none; }
     <main class="app-scroll" id="app-scroll">
       <section class="tab-panel active" id="tab-home" aria-label="Özet">
         <div class="financial-scope" role="group" aria-label="Veri kapsamı">
-          <dl class="financial-scope-dates">
-            <div><dt>Ciro rapor dönemi</dt><dd><time datetime="2026-01-01">01.01.2026</time> – <time datetime="2026-12-31">31.12.2026</time></dd></div>
-            <div><dt>Bakiye tarihi</dt><dd><time datetime="2026-10-15">15.10.2026</time></dd></div>
-          </dl>
+          <dl class="financial-scope-date"><dt>Ciro rapor dönemi</dt><dd><time datetime="2026-01-01">01.01.2026</time> – <time datetime="2026-12-31">31.12.2026</time></dd></dl>
+          <dl class="financial-scope-date"><dt>Bakiye tarihi</dt><dd><time datetime="2026-10-15">15.10.2026</time></dd></dl>
           <span class="financial-scope-status is-demo">Sentetik demo</span>
         </div>
         <article class="hero-card">
