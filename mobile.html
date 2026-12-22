@@ -399,8 +399,14 @@ body.mode-fluid .status-bar { display: none; }
   display: flex;
   align-items: center;
   gap: 5px;
-  flex: none;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+.app-brand .financial-status {
+  max-width: 90px;
+  white-space: normal;
+  font-size: 9px;
 }
 
 .app-brand .brand-mark {
@@ -437,6 +443,12 @@ body.mode-fluid .status-bar { display: none; }
   align-items: center;
   gap: 5px;
   min-width: 0;
+}
+
+@media (max-width: 360px) {
+  .app-header-top { flex-wrap: wrap; }
+  .app-brand { flex: 1 1 100%; }
+  .header-actions { margin-left: auto; }
 }
 
 .scope-trigger {
@@ -547,42 +559,6 @@ body.mode-fluid .status-bar { display: none; }
 
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
-.financial-scope { margin-bottom: 8px; }
-.financial-scope-date:first-child { flex-basis: 100%; }
-.financial-scope {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 20px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-.financial-scope-date {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  min-width: 0;
-  margin: 0;
-}
-.financial-scope dt { font-weight: 500; }
-.financial-scope dd {
-  margin: 0;
-  color: var(--ink);
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-.financial-scope time { white-space: nowrap; }
-.financial-scope-status {
-  margin-inline-start: auto;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--line-soft);
-  font-weight: 650;
-}
-.financial-scope-status.is-demo { background: var(--blue-soft); color: var(--blue-dark); }
-
 .hero-card {
   background: var(--navy);
   color: var(--navy-ink);
@@ -1009,6 +985,13 @@ body.mode-fluid .status-bar { display: none; }
   color: var(--ink);
 }
 
+.card-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
 .card-sub {
   margin: 2px 0 0;
   font-size: 11px;
@@ -1334,6 +1317,9 @@ body.mode-fluid .status-bar { display: none; }
   font-weight: 700;
   color: var(--white);
 }
+
+.balance-card .balance-heading { gap: 2px 7px; }
+.balance-card .balance-as-of { color: var(--navy-sub); font-size: 11px; }
 
 .balance-card .card-sub {
   color: var(--navy-sub);
@@ -1889,6 +1875,40 @@ body.mode-fluid .status-bar { display: none; }
 }
 
 .toast.show { opacity: 1; transform: translateY(0); }
+
+.financial-status {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.financial-status.is-demo { background: var(--blue-soft); color: var(--blue-dark); }
+.revenue-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.revenue-period {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.balance-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.balance-as-of {
+  color: var(--navy-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 </style>
 </head>
 <body>
@@ -1932,6 +1952,7 @@ body.mode-fluid .status-bar { display: none; }
   <path d="M22 29C20 20 26 12 36 11C31 15 30 22 35 26C41 30 51 26 62 19C53 27 42 32 31 31C27 31 24 30 22 29Z" fill="#0078d4"/>
 </svg>
           <span class="app-brand-name">Core <span class="version-pill">v1</span></span>
+          <span class="financial-status is-demo">Sentetik demo</span>
         </div>
         <div class="header-actions">
           <button type="button" class="scope-trigger" id="scope-trigger" aria-haspopup="dialog">
@@ -1952,7 +1973,7 @@ body.mode-fluid .status-bar { display: none; }
                 <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="4" width="14" height="10" rx="1.6" stroke="currentColor" stroke-width="1.6"/><path d="M7 17h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                 <span>Web görünümü</span>
               </a>
-              
+
               <div id="core-tenant-menu-slot" class="tenant-menu-slot"></div>
             </div>
           </div>
@@ -1961,15 +1982,10 @@ body.mode-fluid .status-bar { display: none; }
       <div class="chip-strip" id="chip-strip" aria-label="Aktif filtreler" hidden></div>
     </div>
 
-    
+
 
     <main class="app-scroll" id="app-scroll">
       <section class="tab-panel active" id="tab-home" aria-label="Özet">
-        <div class="financial-scope" role="group" aria-label="Veri kapsamı">
-          <dl class="financial-scope-date"><dt>Ciro rapor dönemi</dt><dd><time datetime="2026-01-01">01.01.2026</time> – <time datetime="2026-12-31">31.12.2026</time></dd></dl>
-          <dl class="financial-scope-date"><dt>Bakiye tarihi</dt><dd><time datetime="2026-10-15">15.10.2026</time></dd></dl>
-          <span class="financial-scope-status is-demo">Sentetik demo</span>
-        </div>
         <article class="hero-card">
           <div class="hero-top">
             <div class="hero-copy">
@@ -2043,7 +2059,7 @@ body.mode-fluid .status-bar { display: none; }
           </div>
         </details>
 
-        
+
 
         <div class="kpi-grid" id="home-kpi-grid"></div>
 
@@ -2058,7 +2074,10 @@ body.mode-fluid .status-bar { display: none; }
         <article class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title" id="home-rev-title">Aylık gelir trendi</h2>
+              <div class="card-title-row">
+                <h2 class="card-title" id="home-rev-title">Aylık gelir trendi</h2>
+                <span class="revenue-period" aria-label="Ciro rapor dönemi: 01.01.2026 – 31.12.2026"><time datetime="2026-01-01">01.01</time>–<time datetime="2026-12-31">31.12.2026</time></span>
+              </div>
               <p class="card-sub">Herhangi bir aya dokunarak detay açın</p>
             </div>
             <button type="button" class="text-btn" onclick="switchTab('trend')">Tümü →</button>
@@ -2153,8 +2172,9 @@ body.mode-fluid .status-bar { display: none; }
         </article>
 
         <article class="balance-card">
-          <h3>Alacak ve borç dengesi</h3>
-          <p class="card-sub">Bakiye tarihi: <time datetime="2026-10-15">15.10.2026</time></p>
+          <h3 class="balance-heading">Alacak ve borç dengesi
+            <span class="balance-as-of"><time datetime="2026-10-15">15.10.2026</time> itibarıyla</span>
+          </h3>
           <div class="bal-section">
             <div class="bal-sec-head"><span>Tahsil edilecek alacaklar</span><span>8.432.942 TL</span></div>
             <div class="bal-row"><span>Vadesi gelmemiş alacak</span><strong>6.129.349 TL</strong></div>
